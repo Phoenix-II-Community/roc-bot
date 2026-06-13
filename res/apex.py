@@ -1,7 +1,7 @@
 import discord.ext.commands
 from rapidfuzz import process
 
-from res.common import customemoji, get_em_colour, sanitise_input
+from res.common import customemoji, sanitise_input
 from res.data import (
     apex_price,
     apex_ships,
@@ -11,7 +11,7 @@ from res.data import (
     ship_names,
     zen_names,
 )
-from res.sqlite_util import sql_apex_num_obj, sql_apex_obj, sql_apex_search
+from res.sqlite_util import sql_apex_obj, sql_apex_search
 
 
 async def embed_apex_ranks(ctx):
@@ -52,25 +52,6 @@ async def embed_apex_rank_list(self, ctx, rank):
     await ctx.send(embed=embed)
 
 
-async def embed_apex_rank_list(self, ctx, wpn, aura, zen):
-    # :highimpact~1: :tarcahLAMBDA: Tar'Cah LAMBDA - :pointdefense: (¢30000)
-    apex_rank = process.extractOne(rank.upper(), apex_tier)[0]
-    description = []
-    title = f"{apex_rank} Apexes - ¢35000"
-    for i in apex_ships:
-        if i["rank"] == apex_rank:
-            ship_apex = sanitise_input(i["name"].lower() + i["rank"].upper())
-            type = find_apex_type(i)
-            emoji_type = customemoji(self, type)
-            emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
-            emoji_affinity = customemoji(self, i["affinity"])
-            description.append(
-                f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} {emoji_type}"
-            )
-    embed = discord.Embed(title=title, description="\n".join(description))
-    await ctx.send(embed=embed)
-
-
 async def embed_apex_mod_list(self, ctx, mod):
     # :highimpact~1: :tarcahLAMBDA: Tar'Cah LAMBDA - :pointdefense: (¢30000)
     find = mod.title()
@@ -87,7 +68,7 @@ async def embed_apex_mod_list(self, ctx, mod):
             emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
             emoji_affinity = customemoji(self, i["affinity"])
             description.append(
-                f"{emoji_affinity} {emoji_apex} {i['name']} {i['rank']} {emoji_type} (¢{i['cost']})"
+                f"{emoji_affinity} {emoji_apex} {i['name']} {i['rank']} - {i['apex_ability']} {emoji_type} (¢{i['cost']})"
             )
     embed = discord.Embed(title=title, description="\n".join(description))
     await ctx.send(embed=embed)
@@ -104,6 +85,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
 
     if ship:
         ship = process.extractOne(ship, ship_names)[0]
+        print(ship)
         filters_applied.append(f"Ship: {ship}")
 
     if mod:
@@ -132,7 +114,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
         emoji_affinity = customemoji(self, i["affinity"])
         emoji_ability = customemoji(self, i["apex_ability"])
         description.append(
-            f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} {emoji_ability}"
+            f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} - {i['apex_ability']} {emoji_ability}"
         )
 
     title = f"Apex Search: {', '.join(filters_applied)}"

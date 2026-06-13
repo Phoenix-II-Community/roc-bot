@@ -9,12 +9,12 @@ def get_description(bot_self, sc):
     list1 = []
     if sc in invader_names:
         for i in invader_all:
-            if sc in i:
+            if i["name"] == sc:
                 list1.append(f"{customemoji(bot_self, i['type'])} {i['hp']}")
         return "\n".join(list1)
     else:
         for i in invader_all:
-            if sc in i:
+            if i["type"] == sc:
                 list1.append(f"{customemoji(bot_self, i['name'])} {i['hp']}")
         return "\n".join(list1)
 

@@ -16,14 +16,12 @@ class DailyCog(commands.Cog, name="Daily Commands"):
     @commands.hybrid_command(name="daily", description="guesses the current mission")
     @commands.guild_only()
     async def daily(self, ctx):
-        if ctx.invoked_subcommand is None:
-            sub_command = ctx.subcommand_passed
-            await ctx.send(embed=Mission(self, sub_command).embed_daily)
+        await ctx.send(embed=Mission(self, "daily").embed_daily)
 
     @commands.hybrid_command(name="next", description="guesses the next mission")
-    async def next(self, ctx, *, arg1=None):
-        sub_command = ctx.subcommand_passed
-        await ctx.send(embed=Mission(self, sub_command).embed_daily)
+    @commands.guild_only()
+    async def next(self, ctx):
+        await ctx.send(embed=Mission(self, "next").embed_daily)
 
 
 async def setup(client) -> None:
