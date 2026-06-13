@@ -44,31 +44,26 @@ import res.sqlite_util as sqlite_util
 # Kada Veni Alpha: Pulse Directive
 
 
-def dmg_bracket_list():
-    return [i for i in sqlite_util.sql_dmg_brackets()]
-
-
 ships_all: List[sqlite3.Row] = sqlite_util.get_ships()
 ships_name_by_num: List = sqlite_util.get_ships_player_num()
-# apexs_all = sqlite_util.sql_ship_info_obj('s_apex')
-# mission_daily = sqlite_util.sql_ship_info_obj('m_daily')
-damage_brackets: List = dmg_bracket_list()
+damage_brackets: List = sqlite_util.sql_dmg_brackets()
 
-# shortcuts = sqlite_util.sql_ship_info_obj()
-apex_tier: List = sqlite_util.sql_rank_obj()  # list of apex rank names
-
-apex_types: List = sqlite_util.sql_type_obj()  # list of apex type names
+apex_tier: List = sqlite_util.sql_rank_obj()       # list of apex rank names
+apex_types: List = sqlite_util.sql_type_obj()       # list of apex type names
 aura_names: List = sqlite_util.sql_aura_name_obj()  # list of aura names
 ship_names: List = sqlite_util.sql_ship_name_obj()  # list of ship names
-zen_names: List = sqlite_util.sql_zen_name_obj()  # list of zen names
-
+zen_names: List = sqlite_util.sql_zen_name_obj()    # list of zen names
 
 apex_num: List[sqlite3.Row] = sqlite_util.sql_apex_num_obj()
 apex_price: List[sqlite3.Row] = sqlite_util.sql_p_a_obj()
 apex_ships: List[sqlite3.Row] = sqlite_util.sql_apex_all_obj()  # all apex ships
-arg_list: List = [i for i in sqlite_util.sql_arg_list()]
+arg_list: List = sqlite_util.sql_arg_list()
 invader_all: List[sqlite3.Row] = sqlite_util.sql_invader_obj()
 invader_names: List = sqlite_util.get_invader_names()
+
+price_weapon: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("weapon")
+price_aura: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("aura")
+price_zen: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("zen")
 
 """
 Except for the detail command the embeds used have the same basic parts.

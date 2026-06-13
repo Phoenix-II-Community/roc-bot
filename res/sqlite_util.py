@@ -43,38 +43,6 @@ from rapidfuzz import process
 #     return s_obj
 
 
-# category lister
-def sql_ship_info_obj(aoc_input):
-    # Possible views include
-    # i_hp; inavder hp
-    # m_daily; mission daily
-    # s_apex; ship apexs
-    # s_info; ship info
-    # shortcut; list of shortcuts for auras, zens weapon affinity, and rartity
-    # connect to the sqlite database
-
-    conn = sqlite3.connect("rocbot.sqlite")
-    # return a class sqlite3.row object which requires a tuple input query
-    conn.row_factory = sqlite3.Row
-    # make a sqlite connection object
-    c = conn.cursor()
-    # using a defined view s_info collect all table info
-    for move in aoc_input:
-        match move:
-            case ["ships", str]:
-                c.execute("select * from s_info")
-            case ["apexs", str]:
-                c.execute("select * from s_apex")
-            case ["invaders", str]:
-                c.execute("select * from i_hp")
-
-    # return the ship object including the required elemnts
-    s_obj = c.fetchall()
-    # close the databse connection
-    conn.close()
-    # return the sqlite3.cursor object
-    return s_obj
-
 
 ############################################################################
 # was originally in mission.py module but got yanked out with the v3 refactor
@@ -489,15 +457,18 @@ def sql_p_s_obj(sc):
         query = query + "price_aura"
     elif sc == "zen":
         query = query + "price_zen"
-    return c.execute(query).fetchall()
+    result = c.execute(query).fetchall()
+    conn.close()
+    return result
 
 
 def sql_p_a_obj():
     conn = sqlite3.connect("rocbot.sqlite")
     conn.row_factory = sqlite3.Row
     c = conn.cursor()
-    query = "SELECT name, cost FROM apex_tier"
-    return c.execute(query).fetchall()
+    result = c.execute("SELECT name, cost FROM apex_tier").fetchall()
+    conn.close()
+    return result
 
 
 ############################################################################

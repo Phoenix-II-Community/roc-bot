@@ -11,7 +11,7 @@ from res.data import (
     ship_names,
     zen_names,
 )
-from res.sqlite_util import sql_apex_obj, sql_apex_search
+from res.sqlite_util import sql_apex_obj
 
 
 async def embed_apex_ranks(ctx):
@@ -100,7 +100,13 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
         zen = process.extractOne(zen.title(), zen_names)[0]
         filters_applied.append(f"Zen: {zen}")
 
-    results = sql_apex_search(ship=ship, mod=mod, aura=aura, zen=zen)
+    results = [
+        i for i in apex_ships
+        if (ship is None or i["name"] == ship)
+        and (mod is None or i["apex"] == mod)
+        and (aura is None or (i["type"] == "aura" and i["aura"] == aura))
+        and (zen is None or (i["type"] == "zen" and i["zen"] == zen))
+    ]
 
     if not results:
         await ctx.send(f"No apexes found matching: {', '.join(filters_applied)}")
@@ -108,13 +114,13 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
 
     description = []
     for i in results:
-        # {affinity emoji} {ship emoji} Ship name Apex name (aura/zen/weapon emoji)
         ship_apex = sanitise_input(i["name"].lower() + i["rank"].upper())
         emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
         emoji_affinity = customemoji(self, i["affinity"])
-        emoji_ability = customemoji(self, i["apex_ability"])
+        apex_ability = find_apex_type(i)
+        emoji_ability = customemoji(self, apex_ability)
         description.append(
-            f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} - {i['apex_ability']} {emoji_ability}"
+            f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} - {apex_ability} {emoji_ability}"
         )
 
     title = f"Apex Search: {', '.join(filters_applied)}"
