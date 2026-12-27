@@ -1,6 +1,7 @@
 import logging
 import random
 import re
+import sqlite3
 import unicodedata
 
 import discord.ext.commands
@@ -185,10 +186,11 @@ class ShipData:
         self.embed_info = self.info_embed(find_this)  # <------ uses customemoji()
         self.embed_detail = self.detail_embed(find_this)  # <------ uses customemoji()
 
-    def ship_obj(self):
+    def ship_obj(self) -> sqlite3.Row:
         for s_obj in ships_all:
             if s_obj["name"] == self.ship_name:
                 return s_obj
+        raise LookupError(f"no ship named {self.ship_name!r}")
 
     # Creates the title of the discord emebed consisting of the rarity emoji
     # the ship name.

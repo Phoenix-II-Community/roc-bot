@@ -49,18 +49,20 @@ async def test_ship_lister_random(bot_self, ctx, qty):
 def test_ship_card(bot_self):
     card = ShipData(bot_self, "shinova")
     assert card.ship_name == "Shinova"
-    assert "Shinova" in card.embed_info.title
+    title = card.embed_info.title
+    assert title and "Shinova" in title
     assert card.embed_detail.description
 
 
 @pytest.mark.parametrize("kind", ["weapon", "aura", "zen"])
 def test_prices(ctx, kind):
     embed = Prices(ctx, kind, None).p_embed()
-    assert embed.description.strip()
+    assert embed.description and embed.description.strip()
 
 
 def test_apex_prices(ctx):
-    assert "\xa2" in ApexPrices(ctx, "apex", None).p_embed().description
+    description = ApexPrices(ctx, "apex", None).p_embed().description
+    assert description and "\xa2" in description
 
 
 async def test_apex_search_needs_a_filter(bot_self, ctx):

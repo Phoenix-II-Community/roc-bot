@@ -54,7 +54,7 @@ format (`*` / `**` bullets, ✅ ~~strikethrough~~ when done) and under 2,000 cha
 
 ## 🧼 Application hygiene
 * ✅ ~~formatting - ruff, logging, dead code removed~~
-* types - still need to add these consistently
+* ✅ ~~types - checked with ty~~
 * async
 ** ✅ ~~audit - no blocking network calls~~
 ** small sqlite calls remaining
@@ -106,15 +106,18 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
   - ⬜ More `res/` coverage: apex search/detail, `price`, `ShipLister` / `ShipData`.
   - ⬜ Run before each merge to the default branch; consider a pre-push step.
 - ⏳ **Formatting**
-  - ✅ ruff config (py313, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).
+  - ✅ ruff config (py315, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).
   - ✅ Autofixes, `ruff format`, hand fixes; `ruff check` is clean. Three `/weapon` commands shared the
     method name `damage`; renamed.
   - ✅ `print()` → `logging`: `bot.py` sets it up once (discord.log + console); modules use
     `logging.getLogger(__name__)`; search and missing-emoji lines are debug-level.
   - ✅ Dead code removed (about 230 lines of commented-out helpers, `sql_apex_search`). Kept on
     purpose: `sql_daily_obj` (planned reuse) and the recovered apex SQL.
-- ⬜ **Types**: annotate consistently, `res/` first (a small Protocol for "has `.client.emojis`"),
-  then pick a checker (`ty` or mypy) via uv.
+- ✅ **Types**: `ty` with `return-type-inference = "always"`, so unannotated functions are checked
+  through their inferred return types instead of being skipped. `uv run --no-sync ty check bot.py cogs res tests`
+  is clean. Turning it on found that a ship lookup could return `None` and crash later in embed code;
+  it now raises a clear `LookupError`. New code gets annotations; old code is annotated when touched,
+  not in one sweep.
 - ⏳ **Async**
   - ✅ Audit: no blocking network or sleep calls (API traffic is aiohttp); ruff ASYNC rules clean.
   - Remaining sync work in async code is SQLite on small local files (milliseconds):
