@@ -20,8 +20,13 @@ class FakeCtx:
 
     def __init__(self):
         self.sent = []
+        self.events = []  # "defer" / "send", in order
+
+    async def defer(self, **kwargs):
+        self.events.append("defer")
 
     async def send(self, content=None, **kwargs):
+        self.events.append("send")
         self.sent.append(SimpleNamespace(content=content, **kwargs))
 
     @property

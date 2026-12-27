@@ -31,11 +31,13 @@ class LeaderboardCog(commands.Cog, name="Leaderboard"):
     )
     async def leaderboard_group(self, ctx, stage: str = "sss"):
         """Top 10 leaderboard for a daily mission difficulty."""
+        await ctx.defer()  # game calls can take longer than Discord's 3 s reply window
         await embed_ladder(ctx, self.http, stage)
 
     @leaderboard_group.command(name="specialist")
     async def lb_specialist(self, ctx):
         """Top 10 leaderboard for today's specialist mission."""
+        await ctx.defer()
         await embed_ladder_specialist(ctx, self.http)
 
     @leaderboard_group.command(name="search")
@@ -48,6 +50,7 @@ class LeaderboardCog(commands.Cog, name="Leaderboard"):
     )
     async def lb_search(self, ctx, pilot: str, difficulty: str | None = None):
         """Find a pilot on the leaderboard. Leave difficulty blank to search all three."""
+        await ctx.defer()
         await embed_ladder_search(ctx, self.http, pilot, difficulty)
 
 

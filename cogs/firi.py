@@ -176,6 +176,9 @@ class FiriCog(commands.Cog, name="Firi"):
         if self.http is None:
             await ctx.send("The bot is still starting up; try again in a moment.")
             return
+        await (
+            ctx.defer()
+        )  # fetches all three ladders: longer than Discord's 3 s reply window
         import asyncio
 
         from p2client import (
@@ -260,6 +263,7 @@ class FiriCog(commands.Cog, name="Firi"):
     @firi_group.command(name="mods")
     async def firi_mods(self, ctx, stage_id: str):
         """Ship + apex-mod distribution from the top leaderboard players."""
+        await ctx.defer()
         await embed_mods(ctx, self.http, stage_id)
 
 
