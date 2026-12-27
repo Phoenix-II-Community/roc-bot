@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.common import ShipLister
+
+log = logging.getLogger(__name__)
 
 
 class SimpleCog(commands.Cog):
@@ -9,7 +13,7 @@ class SimpleCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Simple cog loaded...")
+        log.info("Simple cog ready")
 
     @commands.hybrid_command(name="repeat", description="Sends what you type")
     @commands.guild_only()
@@ -38,8 +42,6 @@ class SimpleCog(commands.Cog):
         sc = ctx.command.name
         if qty is None:
             qty = 10
-            print(f"{sc} ## the sub command")
-            print(f"{qty} ## the arg1 entry")
         if ctx.channel.id in (
             378546862627749908,
             596343881705062417,

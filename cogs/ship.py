@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.common import CategoryLister, ShipData, ShipLister
+
+log = logging.getLogger(__name__)
 
 
 class ShipCog(commands.Cog, group_name="ship"):
@@ -11,7 +15,7 @@ class ShipCog(commands.Cog, group_name="ship"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Ship cog loaded...")
+        log.info("Ship cog ready")
 
     @commands.hybrid_group(name="ship")
     @commands.guild_only()
@@ -34,7 +38,6 @@ class ShipCog(commands.Cog, group_name="ship"):
     @ship.command(name="detail")
     @commands.guild_only()
     async def detail(self, ctx, *, ship_name: str):
-        print(ctx.channel.id)
         if ctx.channel.id in [
             378546862627749908,
             596343881705062417,

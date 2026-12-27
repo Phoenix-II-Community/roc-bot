@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.common import CategoryLister, ShipLister
+
+log = logging.getLogger(__name__)
 
 
 #### Aura
@@ -18,7 +22,7 @@ class AuraCog(commands.Cog, group_name="aura"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Aura cog loaded...")
+        log.info("Aura cog ready")
 
     @commands.hybrid_group(name="aura")
     @commands.guild_only()
@@ -41,7 +45,6 @@ class AuraCog(commands.Cog, group_name="aura"):
             await ctx.send("Specify an Aura Name")
         else:
             sc = "aura"
-            print()
             await ShipLister(self, ctx, aura_name, sc).create_embed()
 
     @aura.command(name="info", help=" info about an aura")

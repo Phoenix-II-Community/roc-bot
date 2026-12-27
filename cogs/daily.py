@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.firi import embed_community_mission, embed_daily_missions, embed_vip_mission
+
+log = logging.getLogger(__name__)
 
 
 class DailyCog(commands.Cog, name="Daily Commands"):
@@ -9,7 +13,7 @@ class DailyCog(commands.Cog, name="Daily Commands"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Daily cog loaded...")
+        log.info("Daily cog ready")
 
     def _http(self):
         cog = self.client.get_cog("Firi")

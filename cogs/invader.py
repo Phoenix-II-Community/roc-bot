@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.invaders import get_i_embed
+
+log = logging.getLogger(__name__)
 
 
 class InvaderCog(commands.Cog, group_name="Invader Commands"):
@@ -11,7 +15,7 @@ class InvaderCog(commands.Cog, group_name="Invader Commands"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Invader cog loaded...")
+        log.info("Invader cog ready")
 
     @commands.hybrid_group(invoke_without_command=True, aliases=["invaders"])
     @commands.guild_only()
@@ -26,7 +30,6 @@ class InvaderCog(commands.Cog, group_name="Invader Commands"):
     @invader.command()
     async def roc(self, ctx):
         sc = ctx.command.name
-        print(sc)
         await ctx.send(embed=get_i_embed(self, sc))
 
     @invader.command()

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
+import logging
 
 from discord.ext import commands
 
 from res.common import CategoryLister, ShipLister
+
+log = logging.getLogger(__name__)
 
 
 #### Zen
@@ -21,7 +24,7 @@ class ZenCog(commands.Cog, group_name="zen"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Zen cog loaded...")
+        log.info("Zen cog ready")
 
     @commands.hybrid_group(name="zen")
     @commands.guild_only()

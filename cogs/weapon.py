@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.common import CategoryLister, ShipLister
+
+log = logging.getLogger(__name__)
 
 
 # Previously this was under the ship cog and it's a straight copy/paste.
@@ -14,7 +18,7 @@ class WeaponCog(commands.Cog, group_name="weapon"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Weapon cog loaded...")
+        log.info("Weapon cog ready")
 
     @commands.hybrid_group(name="weapon", alias="wpn")
     @commands.guild_only()

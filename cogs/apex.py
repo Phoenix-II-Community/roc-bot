@@ -1,3 +1,5 @@
+import logging
+
 from discord.ext import commands
 
 from res.apex import (
@@ -8,6 +10,8 @@ from res.apex import (
     embed_apex_search_list,
 )
 
+log = logging.getLogger(__name__)
+
 
 class ApexCog(commands.Cog, name="Apexs"):
     """ApexCog"""
@@ -17,7 +21,7 @@ class ApexCog(commands.Cog, name="Apexs"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Apex cog loaded...")
+        log.info("Apex cog ready")
 
     @commands.hybrid_group(
         invoke_without_command=True, help=" Ships Apexs or Apex details"

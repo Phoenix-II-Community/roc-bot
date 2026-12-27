@@ -1,4 +1,8 @@
+import logging
+
 from discord.ext import commands
+
+log = logging.getLogger(__name__)
 
 
 class MissionCog(commands.Cog, name="Mission"):
@@ -9,7 +13,7 @@ class MissionCog(commands.Cog, name="Mission"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Mission cog loaded...")
+        log.info("Mission cog ready")
 
     @commands.hybrid_command(name="next", description="Next daily mission prediction")
     @commands.guild_only()

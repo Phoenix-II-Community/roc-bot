@@ -1,3 +1,4 @@
+import logging
 import random
 import re
 import unicodedata
@@ -15,6 +16,8 @@ from res.data import (
     shortcuts,
 )
 
+log = logging.getLogger(__name__)
+
 
 def get_ships():
     names = []
@@ -26,15 +29,14 @@ def get_ships():
 def ship_search(find_this):
     found_this = process.extractOne(find_this, ships_name_by_num)
     ship_name = found_this[0]
-    print(f" found_this {found_this}")
-    print(f" ship_search result {ship_name}")
+    log.debug("ship_search %r -> %s", find_this, found_this)
     return ship_name
 
 
 def invader_search(find_this):
     if find_this is not None:
         found_this = process.extractOne(find_this, invader_names)
-        print(f" invader_search result {found_this}")
+        log.debug("invader_search %r -> %s", find_this, found_this)
         invader_name = found_this[0]
         return invader_name
     else:
@@ -57,10 +59,10 @@ def sanitise_input(input_string):
 def customemoji(self, find_this):
     find_sanitised = sanitise_input(find_this.lower())
     emoji = discord.utils.get(self.client.emojis, name=str(find_sanitised))
-    print(emoji)
     if emoji:
         return emoji
     else:
+        log.debug("custom emoji not found: %s", find_sanitised)
         return f"[{find_sanitised}]"
 
 

@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 import asyncio
 import logging
-import sys
-import traceback
 from typing import Literal
 
 import discord
@@ -12,6 +10,8 @@ from discord.utils import get
 
 import settings
 from cogs import EXTENSIONS
+
+log = logging.getLogger(__name__)
 
 try:
     import p2client
@@ -28,13 +28,18 @@ except ImportError:
 ############################################################################
 # local logging
 ############################################################################
-logger = logging.getLogger("discord")
-logger.setLevel(logging.DEBUG)
-handler = logging.FileHandler(filename="discord.log", encoding="utf-8", mode="w")
-handler.setFormatter(
+# discord.log (rewritten each start): discord.py at DEBUG, the bot's own modules at INFO.
+# Console: INFO and above. Turn on a module's debug lines with e.g.
+# logging.getLogger("res.common").setLevel(logging.DEBUG).
+_file_handler = logging.FileHandler(filename="discord.log", encoding="utf-8", mode="w")
+_file_handler.setFormatter(
     logging.Formatter("%(asctime)s:%(levelname)s:%(name)s: %(message)s")
 )
-logger.addHandler(handler)
+_console_handler = logging.StreamHandler()
+_console_handler.setLevel(logging.INFO)
+_console_handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+logging.basicConfig(level=logging.INFO, handlers=[_file_handler, _console_handler])
+logging.getLogger("discord").setLevel(logging.DEBUG)
 
 intents = discord.Intents.all()
 
@@ -50,8 +55,7 @@ async def load():
         try:
             await client.load_extension(extension)
         except Exception:
-            print(f"Failed to load extension {extension}.", file=sys.stderr)
-            traceback.print_exc()
+            log.exception("Failed to load extension %s", extension)
 
 
 class RocBot(commands.Bot):
@@ -78,25 +82,16 @@ async def main():
         await client.start(settings.discordkey)
 
 
-# if __name__ == '__main__':
-#     for extension in initial_extensions:
-#         try:
-#             client.load_extension(extension)
-#         except Exception as e:
-#             print(f'Failed to load extension {extension}.', file=sys.stderr)
-#             traceback.print_exc()
-
-
 @client.event
 async def on_ready():
     """http://discordpy.readthedocs.io/en/rewrite/api.html#discord.on_ready"""
 
-    print(f"We have logged in as {client.user}")
+    log.info("Logged in as %s", client.user)
 
     # Changes our bots Playing Status. type=1(streaming) for a standard game you could remove type and url.
     game = discord.Game("Flying Centurion")
     await client.change_presence(status=discord.Status.online, activity=game)
-    print("Successfully logged in and booted...!")
+    log.info("Ready")
 
 
 ################################################################

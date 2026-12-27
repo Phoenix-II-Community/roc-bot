@@ -58,8 +58,6 @@ async def embed_apex_rank_list(self, ctx, rank):
 async def embed_apex_mod_list(self, ctx, mod):
     # :highimpact~1: :tarcahLAMBDA: Tar'Cah LAMBDA - :pointdefense: (¢30000)
     find = mod.title()
-    print(find)
-    print(apex_types)
     apex_type = process.extractOne(find, apex_types)[0]
     description = []
     title = f"Ship Apexes with {apex_type}"
@@ -88,7 +86,6 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
 
     if ship:
         ship = process.extractOne(ship, ship_names)[0]
-        print(ship)
         filters_applied.append(f"Ship: {ship}")
 
     user_aura, user_zen = aura, zen

@@ -1,6 +1,10 @@
+import logging
+
 from discord.ext import commands
 
 from res.mods import embed_mod_info, embed_mod_rarity, embed_mod_ship
+
+log = logging.getLogger(__name__)
 
 
 class ModCog(commands.Cog, name="Mods"):
@@ -9,7 +13,7 @@ class ModCog(commands.Cog, name="Mods"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Mods cog loaded...")
+        log.info("Mods cog ready")
 
     @commands.hybrid_group(invoke_without_command=True, help="Mod commands")
     @commands.guild_only()

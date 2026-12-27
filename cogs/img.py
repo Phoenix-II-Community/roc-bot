@@ -1,3 +1,5 @@
+import logging
+
 import discord
 import discord.ext.commands
 from discord import app_commands
@@ -5,6 +7,8 @@ from discord.ext import commands
 
 from res.common import ShipData, customemoji
 from res.data import apex_num, apex_tier
+
+log = logging.getLogger(__name__)
 
 
 def get_ship_image(ship_name):
@@ -21,7 +25,7 @@ class ImageCog(commands.Cog, name="Image Commands"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Image cog loaded...")
+        log.info("Image cog ready")
 
     @commands.hybrid_command(name="img")
     @commands.guild_only()

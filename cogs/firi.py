@@ -1,3 +1,5 @@
+import logging
+
 import aiohttp
 import discord
 import p2client
@@ -14,6 +16,8 @@ from res.userdb import (
     update_last_rank,
     update_pilot_name,
 )
+
+log = logging.getLogger(__name__)
 
 
 class LinkConfirmView(discord.ui.View):
@@ -63,9 +67,9 @@ class FiriCog(commands.Cog, name="Firi"):
         self.http = aiohttp.ClientSession()
         try:
             await p2client.login(self.http)
-            print("[firi] Session token loaded at startup.")
+            log.info("Signed in at startup")
         except Exception as e:
-            print(f"[firi] Startup auth failed (will retry on first command): {e}")
+            log.warning("Startup sign-in failed, will retry on first command: %s", e)
         self.rank_checker.start()
 
     async def cog_unload(self) -> None:
@@ -94,7 +98,7 @@ class FiriCog(commands.Cog, name="Firi"):
             day = current_day_number()
             session = await get_session(self.http)
         except Exception as e:
-            print(f"[rank_checker] session error: {e}")
+            log.warning("rank_checker: session error: %s", e)
             return
 
         # Fetch each difficulty once, cache by stage_id
@@ -104,7 +108,7 @@ class FiriCog(commands.Cog, name="Firi"):
             try:
                 leaderboards[sid] = await fetch_ladder(self.http, session, sid)
             except Exception as e:
-                print(f"[rank_checker] fetch error {sid}: {e}")
+                log.warning("rank_checker: fetch error %s: %s", sid, e)
                 leaderboards[sid] = []
 
         for sub in subscriptions:
@@ -123,8 +127,10 @@ class FiriCog(commands.Cog, name="Firi"):
 
             # Auto-refresh name if it changed
             if entry["pilot"] != sub["pilot_name"]:
-                print(
-                    f"[rank_checker] name change detected: {sub['pilot_name']!r} → {entry['pilot']!r} ({sub['discord_id']})"
+                log.info(
+                    "rank_checker: pilot renamed %r -> %r",
+                    sub["pilot_name"],
+                    entry["pilot"],
                 )
                 await update_pilot_name(sub["discord_id"], sub["slot"], entry["pilot"])
 
@@ -132,8 +138,12 @@ class FiriCog(commands.Cog, name="Firi"):
             current_rank = entry.get("rank")
             last_rank = sub.get("last_rank")
             if current_rank and last_rank and current_rank > last_rank:
-                print(
-                    f"[rank_checker] rank loss: {entry['pilot']} {sub['difficulty'].upper()} #{last_rank} → #{current_rank}"
+                log.info(
+                    "rank_checker: rank loss %s %s #%s -> #%s",
+                    entry["pilot"],
+                    sub["difficulty"].upper(),
+                    last_rank,
+                    current_rank,
                 )
                 # TODO: await self.client.get_user(int(sub["discord_id"])).send(...)
 
@@ -148,7 +158,7 @@ class FiriCog(commands.Cog, name="Firi"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Firi cog loaded...")
+        log.info("Firi cog ready")
 
     @commands.hybrid_group(name="firi", fallback="help")
     async def firi_group(self, ctx):

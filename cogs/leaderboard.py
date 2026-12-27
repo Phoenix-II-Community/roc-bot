@@ -1,8 +1,12 @@
+import logging
+
 import aiohttp
 from discord import app_commands
 from discord.ext import commands
 
 from res.leaderboard import embed_ladder, embed_ladder_search, embed_ladder_specialist
+
+log = logging.getLogger(__name__)
 
 
 class LeaderboardCog(commands.Cog, name="Leaderboard"):
@@ -19,7 +23,7 @@ class LeaderboardCog(commands.Cog, name="Leaderboard"):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("Leaderboard cog loaded...")
+        log.info("Leaderboard cog ready")
 
     @commands.hybrid_group(name="leaderboard", fallback="top")
     @app_commands.choices(
