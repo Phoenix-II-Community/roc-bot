@@ -1,0 +1,125 @@
+# 🛤️  Roadmap
+
+The Discord roadmap post is copied from the **Features** block below, as is. Keep it in the same
+format (`*` / `**` bullets, ✅ ~~strikethrough~~ when done) and under 2,000 characters.
+
+## Features
+
+```
+# 🛤️  Roadmap
+
+## ⛰️  Apex
+* ✅ ~~forms  list apexs for a specific ship~~
+* ✅ ~~rank   list of APEXs of a specific rank or list of ranks (basically price for apex)~~
+* ✅ ~~search   list of ships with an apex~~
+* ✅ ~~info   details for a ship apex~~
+* shorcuts - add shortcuts for all apexs
+
+## 8️⃣ 8.0 updates
+* ✅  ~~remove ultimate details from ships~~
+* update apex name changes
+** ✅  ~~apex names and descriptions~~
+** ship weapons
+* remove rarity (basically cost)
+
+## 🚥 Merge v3 branch to main
+* edit the image URL to use main not v3 branch
+* merge to main
+
+---  feature parity is achieved ---
+
+## 📳 Modules
+* ✅ ~~mod - create the functions needed here with the desired commands/queries~~
+** ✅ ~~detail Details about a specific mod~~
+** ✅ ~~forms  list mods for a specific ship~~
+** ✅ ~~tier   list of mods of a specific tier or list of tiers (basically price for tier)~~
+** ✅ ~~type   list of ships with a mod type~~
+** ✅ ~~info   info about a mod~~
+* ✅ ~~shorcuts - add shortcuts for all mods (Maybe)~~
+
+## ✨ New features
+* API - integration into P2
+** ✅ ~~Ladder - SS / SSS / SSSS daily leaderboard with pilot search~~
+** Ladder - Marshal tier
+** ✅ ~~Mission - Marshal first~~, then other tiers
+** ✅ ~~Mission - community and VIP~~
+** ✅ ~~Mission - next mission prediction~~
+* ✅ ~~Tie discord user to in game user~~
+* ⏰ Notification alert to let you know you've lost the top spot
+** ✅ ~~schema + background rank checker done~~
+** /firi notify command + DM send remaining
+* Position based on ship (#1 using X ship, same as in game filter)
+* 🗺️ Use Python PIL to generate a layout of invaders for each mission wave
+** renderer done, command remaining
+
+## 🧼 Application hygiene
+* formatting
+** ✅ ~~ruff lint + format clean~~
+** prints to logging + dead code remaining
+* types - still need to add these consistently
+* async
+** ✅ ~~audit - no blocking network calls~~
+** small sqlite calls remaining
+* tests
+** ✅ ~~offline tests for cog loading and `res/` helpers~~
+** more coverage remaining
+```
+
+Notes on the open feature items:
+
+- Apex shortcuts: `/apex mod` already expands aura / zen / affinity / rarity shortcuts; apex names have
+  none.
+- Remove rarity: `/ship rarity` still exists.
+- Image URLs: `res/apex.py` and `cogs/img.py` point at the `v3` branch, `res/common.py` at `master`.
+  The default branch is `master`, not `main`.
+- ❓ Ladder - Marshal tier: SS / SSS / SSSS are the Marshal dailies, so this may already be done.
+- Notifications: the rank checker runs every 30 minutes; sending the DM is a TODO in `cogs/firi.py`.
+- Invader layout: `res/mission_image.py` renders a mission's waves; no command uses it yet. Render it
+  with `asyncio.to_thread` when it gets one.
+
+## Standards
+
+- **uv** for dependencies and running: `uv add`, `uv add --dev`, `uv run …`.
+  - The local venv can hold packages installed outside the lockfile, which a plain sync removes. Use
+    `--no-sync` (`uv run --no-sync …`, `uv add --dev --no-sync …`), then install new dev tools with
+    `uv pip install --python .venv/bin/python …`.
+- **ruff** for lint and format, configured in `pyproject.toml`: `uv run --no-sync ruff check .` and
+  `uv run --no-sync ruff format .`. Gitignored files are skipped automatically.
+- **pytest** for tests: `uv run --no-sync pytest`. Tests are offline: no Discord connection and no
+  game API calls.
+
+## Application hygiene
+
+Legend: ✅ done · ⏳ in progress · ⬜ not started
+
+- ⏳ **Tests** (12 tests, about 0.3 s)
+  - ✅ pytest + pytest-asyncio as dev dependencies; settings in `pyproject.toml`.
+  - ✅ `tests/test_extensions.py`: every cog loads into a bot that never connects (sign-in and
+    background loops stubbed) and registers its commands; `/weapon` subcommands pinned.
+  - ✅ `tests/test_common.py`: `sanitise_input`, `customemoji` (found + `[name]` fallback),
+    `embed_pagination` (2,000-char pages), `ship_search` (exact + fuzzy).
+  - ✅ `tests/test_embeds.py`: `/mod ship|info|rarity` and `/apex rank` output.
+  - ⬜ More `res/` coverage: apex search/detail, `invaders`, `price`, `ShipLister` / `ShipData`,
+    `res/firi_display.py` (stage dict in, text out).
+  - ⬜ `res/userdb.py` against a temp DB: link (slot 1/2, third rejected, claimed pilot rejected),
+    unlink cascade, notifications.
+  - ⬜ Run before each merge to the default branch; consider a pre-push step.
+- ⏳ **Formatting**
+  - ✅ ruff config (py313, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).
+  - ✅ Autofixes, `ruff format`, hand fixes; `ruff check` is clean. Three `/weapon` commands shared the
+    method name `damage`; renamed.
+  - ⬜ Debug `print()` calls → `logging` (`customemoji` prints every lookup; `ship_search`,
+    `invader_search`).
+  - ⬜ Dead code: commented-out SQL helpers in `res/sqlite_util.py`, the old loader in `bot.py`,
+    `sql_apex_search`, `sql_i_name_obj` / `sql_i_type_obj`.
+- ⬜ **Types**: annotate consistently, `res/` first (a small Protocol for "has `.client.emojis`"),
+  then pick a checker (`ty` or mypy) via uv.
+- ⏳ **Async**
+  - ✅ Audit: no blocking network or sleep calls (API traffic is aiohttp); ruff ASYNC rules clean.
+  - Remaining sync work in async code is SQLite on small local files (milliseconds):
+    `res/userdb.py` (behind an `asyncio.Lock`), `sqlite_util.log_mission` (to be retired) and the rank
+    checker's reads.
+  - ⬜ Wrap `userdb` calls in `asyncio.to_thread` (low priority).
+- ✅ **Structure**: the extension list lives in `cogs/__init__.py` (`EXTENSIONS`); `bot.py` and the tests
+  share it.
+- ⬜ Retire `log_mission` and `mission_log.sqlite` (scheduled; its data is collected elsewhere now).
