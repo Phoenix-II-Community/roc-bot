@@ -55,12 +55,10 @@ format (`*` / `**` bullets, ✅ ~~strikethrough~~ when done) and under 2,000 cha
 ## 🧼 Application hygiene
 * ✅ ~~formatting - ruff, logging, dead code removed~~
 * ✅ ~~types - checked with ty~~
-* async
-** ✅ ~~audit - no blocking network calls~~
-** small sqlite calls remaining
-* tests
-** ✅ ~~offline tests - cogs, helpers, user links~~
-** more coverage remaining
+* ✅ ~~async - no blocking calls, user links off the event loop~~
+* ✅ ~~tests - 85 offline tests, run before every push~~
+* ✅ ~~Python 3.15 and latest libraries~~
+* ✅ ~~owner commands enabled~~
 ```
 
 Notes on the open feature items:
