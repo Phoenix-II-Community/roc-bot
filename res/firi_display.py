@@ -19,10 +19,10 @@ def _stage_title_parts(stage_id: str) -> tuple[str, str, str, int]:
 
 
 def _game_ship_name(game_id: int) -> str:
-    try:
+    """Ship name for a 1-based game ship ID; unknown IDs show as '#ID'."""
+    if 1 <= game_id <= len(ships_name_by_num):
         return ships_name_by_num[game_id - 1]
-    except IndexError:
-        return f"#{game_id}"
+    return f"#{game_id}"
 
 
 def _specialist_heading(ship_ids: list[int], ns) -> str:
