@@ -92,9 +92,8 @@ def argument_parser(sc, arg1):
             name = shortcuts.get(clean_arg1.lower())
             if name:
                 return name
-        else:
-            arg_found = process.extractOne(clean_arg1, arg_list)
-            return arg_found[0]
+        # Not a shortcut (or longer than one): closest known name.
+        return process.extractOne(clean_arg1, arg_list)[0]
 
 
 def get_em_colour(arg1):

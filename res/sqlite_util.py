@@ -331,26 +331,6 @@ def sql_p_a_obj():
 # INNER JOIN ship_zen ON ship.zen_id = ship_zen.id
 
 
-def sql_apex_obj(self):
-    # connect to the sqlite database
-    conn = sqlite3.connect("rocbot.sqlite")
-    # return a class sqlite3.row object which requires a tuple input query
-    conn.row_factory = sqlite3.Row
-    # make an sqlite connection object
-    c = conn.cursor()
-    # using a defined view s_info find the ship
-    c.execute(
-        "select * from s_apex where name = ? and rank = ?",
-        (self.ship_name, self.apex_tier),
-    )
-    # return the ship object including the required elemnts
-    s_apex_obj = c.fetchone()
-    # close the databse connection
-    conn.close()
-    # return the sqlite3.cursor object
-    return s_apex_obj
-
-
 def sql_apex_all_obj():
     conn = sqlite3.connect("rocbot.sqlite")
     conn.row_factory = sqlite3.Row

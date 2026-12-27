@@ -12,9 +12,17 @@ from res.data import (
     shortcuts,
     zen_names,
 )
-from res.sqlite_util import sql_apex_obj
 
 _APEX_IMG_BASE = "https://raw.githubusercontent.com/Phoenix-II-Community/roc-bot/refs/heads/v3/ships/"
+
+
+def _apex_emoji(bot_self, name: str) -> str:
+    """Server emoji for a ship apex (names are case-sensitive, e.g. shinovaALPHA).
+
+    Falls back to '[name]' like customemoji, never the text 'None'.
+    """
+    emoji = discord.utils.get(bot_self.client.emojis, name=name)
+    return str(emoji) if emoji else f"[{name}]"
 
 
 async def embed_apex_ranks(ctx):
@@ -46,7 +54,7 @@ async def embed_apex_rank_list(self, ctx, rank):
             ship_apex = sanitise_input(i["name"].lower() + i["rank"].upper())
             type = find_apex_type(i)
             emoji_type = customemoji(self, type)
-            emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
+            emoji_apex = _apex_emoji(self, ship_apex)
             emoji_affinity = customemoji(self, i["affinity"])
             description.append(
                 f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} {emoji_type}"
@@ -66,7 +74,7 @@ async def embed_apex_mod_list(self, ctx, mod):
             ship_apex = sanitise_input(i["name"].lower() + i["rank"].upper())
             type = find_apex_type(i)
             emoji_type = customemoji(self, type)
-            emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
+            emoji_apex = _apex_emoji(self, ship_apex)
             emoji_affinity = customemoji(self, i["affinity"])
             description.append(
                 f"{emoji_affinity} {emoji_apex} {i['name']} {i['rank']} - {type} {emoji_type} (¢{i['cost']})"
@@ -139,7 +147,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
     description = []
     for i in results:
         ship_apex = sanitise_input(i["name"].lower() + i["rank"].upper())
-        emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
+        emoji_apex = _apex_emoji(self, ship_apex)
         emoji_affinity = customemoji(self, i["affinity"])
         apex_ability = find_apex_type(i)
         emoji_ability = customemoji(self, apex_ability)
@@ -169,7 +177,7 @@ async def embed_apex_detail(self, ctx, ship, rank):
     apex_index = apex["apex_num"]
     ability = find_apex_type(apex)
     ship_apex = sanitise_input(apex["name"].lower() + matched_rank.upper())
-    emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
+    emoji_apex = _apex_emoji(self, ship_apex)
 
     embed = discord.Embed(
         title=f"{emoji_apex} {ship} {matched_rank}",
@@ -181,20 +189,3 @@ async def embed_apex_detail(self, ctx, ship, rank):
     embed.add_field(name="Description", value=apex["a_desc"], inline=False)
     embed.set_image(url=f"{_APEX_IMG_BASE}ship_{apex['id']}_apex_{apex_index}.png")
     await ctx.send(embed=embed)
-
-
-def apex_create_list(self):
-    sql_apex_obj(self)
-    description = ""
-    for i in self.s_apex_obj:
-        apex_type = ""
-        ship_apex = sanitise_input(i["name"].lower() + i["rank"].upper())
-        find_emoji = discord.utils.get(self.bot_self.bot.emojis, name=ship_apex)
-        if i["type"] == "aura":
-            apex_type = i["aura"]
-        if i["type"] == "zen":
-            apex_type = i["zen"]
-        if i["type"] == "weapon":
-            apex_type = "Main Weapon"
-        description = f"{description} {find_emoji} {i['rank']}: {i['apex']} - {apex_type} (cost: {i['cost']:,}\xa2) \n"
-    return description
