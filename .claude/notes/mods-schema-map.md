@@ -79,10 +79,12 @@ moves to `mods`, this table carries zero information beyond "this mod_id is ship
 
 ## apex_ships ↔ ship_mod (confirmed Dec 2026)
 
-`apex_ships` (200 rows = 100 ships × 2 fixed slots) is a **deterministic** fact: ship's slot N
-*is* a specific mod at a specific tier/cost. `ship_mod` (3,377 rows, many-to-many +
+`apex_ships` (200 rows = 100 ships × 2 slots as of Dec 2026) is a **deterministic** fact for the
+current game version: ship's slot N *is* a specific mod at a specific tier/cost. A game update can
+still add ships or change apex mods, so re-check after updates. `ship_mod` (3,377 rows, many-to-many +
 `confirmed` flag) is an **empirical** fact: eligibility the game enforces server-side, only
-knowable by observing a loadout/shop payload. These are correctly separate tables — don't merge
+knowable by observing a loadout/shop payload. It grows over time: new mods and new ship × mod
+combinations appear with game updates, so it is "known so far", not a complete list. These are correctly separate tables — don't merge
 them. All 200 `apex_ships` pairings are now backfilled to `ship_mod.confirmed = 1` (was 193/200
 before the Dec 2026 fix — 7 were sitting unconfirmed purely because no scrape had caught them yet,
 despite being guaranteed by the apex system itself).
