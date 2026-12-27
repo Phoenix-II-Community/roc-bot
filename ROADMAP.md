@@ -77,6 +77,8 @@ Notes on the open feature items:
 
 ## Standards
 
+- **Python 3.15** (`.python-version`, `requires-python = ">=3.15"`). discord.py 2.7.1 still uses
+  `asyncio.iscoroutinefunction`, which Python 3.16 removes: update discord.py before moving to 3.16.
 - **uv** for dependencies and running: `uv add`, `uv add --dev`, `uv run …`.
   - The local venv can hold packages installed outside the lockfile, which a plain sync removes. Use
     `--no-sync` (`uv run --no-sync …`, `uv add --dev --no-sync …`), then install new dev tools with
@@ -119,6 +121,8 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
     `res/userdb.py` (behind an `asyncio.Lock`), `sqlite_util.log_mission` (to be retired) and the rank
     checker's reads.
   - ⬜ Wrap `userdb` calls in `asyncio.to_thread` (low priority).
+- ✅ **Dependencies**: all packages at their latest versions (aiohttp 3.14.5, discord.py 2.7.1,
+  pillow 13.0.0, rapidfuzz 4.0.1); lockfile checked against PyPI (308 files, all match).
 - ✅ **Structure**: the extension list lives in `cogs/__init__.py` (`EXTENSIONS`); `bot.py` and the tests
   share it.
 - ⬜ Retire `log_mission` and `mission_log.sqlite` (scheduled; its data is collected elsewhere now).

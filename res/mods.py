@@ -5,6 +5,7 @@ from rapidfuzz import process
 
 from res.common import customemoji, embed_pagination, sanitise_input, ship_search
 from res.data import aura_names, ship_mods, ships_all, shortcuts, zen_names
+from res.fuzzy import best_match
 
 RARITY_EMOJI = {
     "Common": "⬜",
@@ -164,11 +165,7 @@ async def embed_mod_info(bot_self, ctx, raw_input):
         return
 
     mod_names = list({m["name"] for m in ship_mods})
-    match = process.extractOne(raw_input, mod_names)
-    if not match:
-        await ctx.send(f'No mod found matching "{raw_input}".')
-        return
-    mod_name = match[0]
+    mod_name = best_match(raw_input, mod_names)
 
     instances = [m for m in ship_mods if m["name"] == mod_name]
     if not instances:
@@ -288,11 +285,7 @@ async def embed_mod_info(bot_self, ctx, raw_input):
 
 async def embed_mod_rarity(bot_self, ctx, raw_input):
     rarity_names = list(RARITY_EMOJI.keys())
-    match = process.extractOne(raw_input, rarity_names)
-    if not match:
-        await ctx.send(f'Unknown rarity "{raw_input}".')
-        return
-    rarity = match[0]
+    rarity = best_match(raw_input, rarity_names)
 
     seen = {}
     for m in ship_mods:
