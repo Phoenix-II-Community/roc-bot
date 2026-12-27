@@ -92,7 +92,7 @@ Notes on the open feature items:
 
 Legend: ✅ done · ⏳ in progress · ⬜ not started
 
-- ⏳ **Tests** (20 tests, about 0.4 s)
+- ✅ **Tests** (36 tests, about 0.4 s)
   - ✅ pytest + pytest-asyncio as dev dependencies; settings in `pyproject.toml`.
   - ✅ `tests/test_extensions.py`: every cog loads into a bot that never connects (sign-in and
     background loops stubbed) and registers its commands; `/weapon` subcommands pinned.
@@ -128,4 +128,6 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
   pillow 13.0.0, rapidfuzz 4.0.1); lockfile checked against PyPI (308 files, all match).
 - ✅ **Structure**: the extension list lives in `cogs/__init__.py` (`EXTENSIONS`); `bot.py` and the tests
   share it.
+- ✅ **Owner commands**: the owner cog (`!load`, `!unload`, `!reload`, `!shutdown`, `!me`) is loaded at
+  start-up. The `test` command is owner-only and hidden from non-admins' slash list.
 - ⬜ Retire `log_mission` and `mission_log.sqlite` (scheduled; its data is collected elsewhere now).

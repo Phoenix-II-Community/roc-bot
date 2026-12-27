@@ -5,6 +5,7 @@ from typing import Literal
 
 import discord
 import discord.ext.commands
+from discord import app_commands
 from discord.ext import commands
 from discord.utils import get
 
@@ -139,8 +140,13 @@ async def on_message(message):
         return
 
 
-@client.hybrid_command()
+@client.hybrid_command(hidden=True)
+@app_commands.default_permissions(
+    administrator=True
+)  # hidden from non-admins' slash list
+@commands.is_owner()
 async def test(ctx):
+    """Owner-only check that hybrid (prefix and slash) commands work."""
     await ctx.send("This is a hybrid command!")
 
 

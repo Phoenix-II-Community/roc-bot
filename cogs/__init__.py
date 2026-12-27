@@ -15,4 +15,5 @@ EXTENSIONS = [
     "cogs.leaderboard",
     "cogs.mods",
     "cogs.mission",
+    "cogs.owner",
 ]

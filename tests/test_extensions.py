@@ -69,7 +69,7 @@ async def test_weapon_subcommands():
 
 
 async def test_owner_cog_loads():
-    """Not in EXTENSIONS (off by default), but it must still load cleanly."""
+    """Owner-only load/unload/reload/shutdown commands."""
     bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
     try:
         await bot.load_extension("cogs.owner")
