@@ -26,3 +26,7 @@ ladder.sqlite
 
 mission_log.sqlite
 .claude/notes/mod-rarity-todo.md
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/

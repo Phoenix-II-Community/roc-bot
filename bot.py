@@ -12,6 +12,7 @@ from discord.ext import commands
 from discord.utils import get
 
 import settings
+from cogs import EXTENSIONS
 
 try:
     import p2client
@@ -38,22 +39,7 @@ logger.addHandler(handler)
 
 intents = discord.Intents.all()
 
-initial_extensions = [
-    "cogs.simple",
-    "cogs.aura",
-    "cogs.apex",
-    "cogs.ship",
-    "cogs.invader",
-    "cogs.daily",
-    "cogs.img",
-    "cogs.zen",
-    "cogs.price",
-    "cogs.weapon",
-    "cogs.firi",
-    "cogs.leaderboard",
-    "cogs.mods",
-    "cogs.mission",
-]
+initial_extensions = list(EXTENSIONS)
 
 # Private owner-only debug commands: present only where p2client is installed.
 if p2client is not None:
