@@ -23,12 +23,12 @@ from res.firi import stages_or_reply
 from res.firi_display import _specialist_heading, _stage_title_parts
 
 # Build ship_id → list of apex rank labels in game order (apex_num ascending = apex index order).
-_ship_apex_ranks: dict[int, list[str]] = {}
+_apex_pairs: dict[int, list[tuple[int, str]]] = {}
 for _r in apex_ships:
-    _ship_apex_ranks.setdefault(_r["id"], []).append((_r["apex_num"], _r["rank"]))
-for _sid, _pairs in _ship_apex_ranks.items():
-    _pairs.sort()
-    _ship_apex_ranks[_sid] = [rank for _, rank in _pairs]
+    _apex_pairs.setdefault(_r["id"], []).append((_r["apex_num"], _r["rank"]))
+_ship_apex_ranks: dict[int, list[str]] = {
+    sid: [rank for _, rank in sorted(pairs)] for sid, pairs in _apex_pairs.items()
+}
 
 
 def _ship_apex_str(e: dict, ns=None) -> str:
@@ -293,7 +293,7 @@ async def embed_ladder_search(ctx, http, pilot: str, stage: str | None = None) -
     matched_name = None
 
     for sid, entries in zip(stage_ids, results, strict=True):
-        if isinstance(entries, Exception) or not entries:
+        if isinstance(entries, BaseException) or not entries:
             continue
         names = [e["pilot"] for e in entries]
         result = fuzz.extractOne(pilot, names, score_cutoff=40, processor=str.lower)
@@ -342,7 +342,7 @@ async def embed_ladder_search(ctx, http, pilot: str, stage: str | None = None) -
 
     if not found_any:
         counts = {
-            sid: len(e) if not isinstance(e, Exception) else 0
+            sid: len(e) if not isinstance(e, BaseException) else 0
             for sid, e in zip(stage_ids, results, strict=True)
         }
         detail = ", ".join(

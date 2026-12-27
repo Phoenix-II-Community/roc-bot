@@ -1,7 +1,5 @@
 import sqlite3
 
-from rapidfuzz import process
-
 # It's 31/12/2023 and Dune Part 2 still hasn't been released, so this module
 # will have all formatting bits stripped leaving the sql client bits. The original bot
 # was created by Jens using json files which this python rewrite continued
@@ -64,19 +62,6 @@ def get_ships():
     ship_list = c.execute("""select * from s_info ORDER BY number""").fetchall()
     conn.close()
     return ship_list
-
-
-# return the ship name from name_list which is a list of ship names
-# extracted from the databases table called ship
-def ship_search(find_this):
-    # using the class initiated list ship_list find one ship name that
-    # matches the given string as close as possible
-    found_this = process.extractOne(find_this, get_ships())
-    # rapidfuzz returns the name and the ratio so strip the ratio and keep
-    # the ship name
-    ship_name = found_this[0]
-    # return the ship name as a string
-    return ship_name
 
 
 def sql_arg_list():

@@ -23,7 +23,7 @@ firi_notifications
 import asyncio
 import sqlite3
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 _DB = "rocbot-users.sqlite"
@@ -33,7 +33,7 @@ _lock = asyncio.Lock()
 
 
 @contextmanager
-def _connect(rows: bool = False) -> Iterator[sqlite3.Connection]:
+def _connect(rows: bool = False) -> Generator[sqlite3.Connection]:
     con = sqlite3.connect(_DB)
     if rows:
         con.row_factory = sqlite3.Row

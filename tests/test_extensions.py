@@ -54,7 +54,9 @@ async def test_weapon_subcommands():
     bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
     try:
         await bot.load_extension("cogs.weapon")
-        subs = {c.name for c in bot.get_command("weapon").commands}
+        group = bot.get_command("weapon")
+        assert isinstance(group, commands.Group)
+        subs = {c.name for c in group.commands}
         assert subs == {
             "affinity",
             "damage",
@@ -62,5 +64,16 @@ async def test_weapon_subcommands():
             "armorpiercing",
             "shieldbreaker",
         }
+    finally:
+        await bot.close()
+
+
+async def test_owner_cog_loads():
+    """Not in EXTENSIONS (off by default), but it must still load cleanly."""
+    bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
+    try:
+        await bot.load_extension("cogs.owner")
+        names = {c.name for c in bot.commands}
+        assert {"load", "unload", "reload", "shutdown", "me"} <= names
     finally:
         await bot.close()

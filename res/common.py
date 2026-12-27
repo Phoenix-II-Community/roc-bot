@@ -5,7 +5,6 @@ import unicodedata
 
 import discord.ext.commands
 from discord.ext import commands
-from rapidfuzz import process
 
 from res.data import (
     arg_list,
@@ -15,29 +14,21 @@ from res.data import (
     ships_name_by_num,
     shortcuts,
 )
+from res.fuzzy import best_match
 
 log = logging.getLogger(__name__)
 
 
-def get_ships():
-    names = []
-    for i in ships_all:
-        names.append(i["name"])
-    return names
-
-
 def ship_search(find_this):
-    found_this = process.extractOne(find_this, ships_name_by_num)
-    ship_name = found_this[0]
-    log.debug("ship_search %r -> %s", find_this, found_this)
+    ship_name = best_match(find_this, ships_name_by_num)
+    log.debug("ship_search %r -> %s", find_this, ship_name)
     return ship_name
 
 
 def invader_search(find_this):
     if find_this is not None:
-        found_this = process.extractOne(find_this, invader_names)
-        log.debug("invader_search %r -> %s", find_this, found_this)
-        invader_name = found_this[0]
+        invader_name = best_match(find_this, invader_names)
+        log.debug("invader_search %r -> %s", find_this, invader_name)
         return invader_name
     else:
         pass
@@ -76,8 +67,7 @@ def embed_pagination(description):
 def argument_parser(sc, arg1):
     clean_arg1 = sanitise_input(arg1)
     if sc == "dmg":
-        dmg_bracket = process.extractOne(clean_arg1, damage_brackets)
-        return dmg_bracket[0]
+        return best_match(clean_arg1, damage_brackets)
     elif sc == "rand":
         try:
             int(arg1)
@@ -93,7 +83,7 @@ def argument_parser(sc, arg1):
             if name:
                 return name
         # Not a shortcut (or longer than one): closest known name.
-        return process.extractOne(clean_arg1, arg_list)[0]
+        return best_match(clean_arg1, arg_list)
 
 
 def get_em_colour(arg1):

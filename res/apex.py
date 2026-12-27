@@ -1,5 +1,4 @@
 import discord.ext.commands
-from rapidfuzz import process
 
 from res.common import customemoji, get_em_colour, sanitise_input
 from res.data import (
@@ -12,6 +11,7 @@ from res.data import (
     shortcuts,
     zen_names,
 )
+from res.fuzzy import best_match
 
 _APEX_IMG_BASE = "https://raw.githubusercontent.com/Phoenix-II-Community/roc-bot/refs/heads/v3/ships/"
 
@@ -46,7 +46,7 @@ def find_apex_type(a):
 
 async def embed_apex_rank_list(self, ctx, rank):
     # :highimpact~1: :tarcahLAMBDA: Tar'Cah LAMBDA - :pointdefense: (¢30000)
-    apex_rank = process.extractOne(rank.upper(), apex_tier)[0]
+    apex_rank = best_match(rank.upper(), apex_tier)
     description = []
     title = f"{apex_rank} Apexes - ¢35000"
     for i in apex_ships:
@@ -66,7 +66,7 @@ async def embed_apex_rank_list(self, ctx, rank):
 async def embed_apex_mod_list(self, ctx, mod):
     # :highimpact~1: :tarcahLAMBDA: Tar'Cah LAMBDA - :pointdefense: (¢30000)
     find = mod.title()
-    apex_type = process.extractOne(find, apex_types)[0]
+    apex_type = best_match(find, apex_types)
     description = []
     title = f"Ship Apexes with {apex_type}"
     for i in apex_ships:
@@ -93,7 +93,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
     filters_applied = []
 
     if ship:
-        ship = process.extractOne(ship, ship_names)[0]
+        ship = best_match(ship, ship_names)
         filters_applied.append(f"Ship: {ship}")
 
     user_aura, user_zen = aura, zen
@@ -110,7 +110,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
             mod = None
             filters_applied.append(f"Zen: {zen}")
         else:
-            mod = process.extractOne(expanded_title, apex_types)[0]
+            mod = best_match(expanded_title, apex_types)
             filters_applied.append(f"Mod: {mod}")
 
     if user_aura:
@@ -119,7 +119,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
             if len(user_aura) <= 4
             else user_aura
         )
-        aura = process.extractOne(aura.title(), aura_names)[0]
+        aura = best_match(aura.title(), aura_names)
         filters_applied.append(f"Aura: {aura}")
 
     if user_zen:
@@ -128,7 +128,7 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
             if len(user_zen) <= 4
             else user_zen
         )
-        zen = process.extractOne(zen.title(), zen_names)[0]
+        zen = best_match(zen.title(), zen_names)
         filters_applied.append(f"Zen: {zen}")
 
     results = [
@@ -161,14 +161,14 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
 
 
 async def embed_apex_detail(self, ctx, ship, rank):
-    ship = process.extractOne(ship, ship_names)[0]
+    ship = best_match(ship, ship_names)
     ship_apexes = [a for a in apex_ships if a["name"] == ship]
     if not ship_apexes:
         await ctx.send(f"No apexes found for {ship}.")
         return
 
     available_ranks = [a["rank"] for a in ship_apexes]
-    matched_rank = process.extractOne(rank.upper(), available_ranks)[0]
+    matched_rank = best_match(rank.upper(), available_ranks)
     apex = next((a for a in ship_apexes if a["rank"] == matched_rank), None)
     if not apex:
         await ctx.send(f"No {matched_rank} apex found for {ship}.")

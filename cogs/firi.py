@@ -90,7 +90,7 @@ class FiriCog(commands.Cog, name="Firi"):
         from res.leaderboard import fetch_ladder
 
         subscriptions = await get_all_notification_subscriptions()
-        if not subscriptions:
+        if not subscriptions or self.http is None:
             return
 
         try:
@@ -177,6 +177,9 @@ class FiriCog(commands.Cog, name="Firi"):
     )
     async def firi_link(self, ctx, pilot: str):
         """Link your Discord account to your Firi Games pilot name."""
+        if self.http is None:
+            await ctx.send("The bot is still starting up; try again in a moment.")
+            return
         import asyncio
 
         from p2client import (
@@ -205,7 +208,7 @@ class FiriCog(commands.Cog, name="Firi"):
         firi_player_id = None
         entry = None
         for entries in all_entries:
-            if isinstance(entries, Exception) or not entries:
+            if isinstance(entries, BaseException) or not entries:
                 continue
             hit = next(
                 (e for e in entries if e["pilot"].lower() == pilot.lower()), None
@@ -216,7 +219,7 @@ class FiriCog(commands.Cog, name="Firi"):
                 entry = hit
                 break
 
-        if not matched:
+        if not matched or entry is None:
             await ctx.send(
                 f"Pilot `{pilot}` not found on today's leaderboards. "
                 f"Check the spelling matches exactly — capitalisation is ignored."

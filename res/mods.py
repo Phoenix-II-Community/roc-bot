@@ -1,3 +1,5 @@
+from typing import Any
+
 import discord
 from rapidfuzz import process
 
@@ -150,18 +152,15 @@ async def embed_mod_info(bot_self, ctx, raw_input):
     # not fuzzy-match to a mod called "Barrier EMP"
     aura_match = process.extractOne(lookup, aura_names, score_cutoff=80)
     zen_match = process.extractOne(lookup, zen_names, score_cutoff=80)
-    if aura_match or zen_match:
-        if aura_match and zen_match:
-            ability_name, ability_type = (
-                (aura_match[0], "aura")
-                if aura_match[1] >= zen_match[1]
-                else (zen_match[0], "zen")
-            )
-        elif aura_match:
-            ability_name, ability_type = aura_match[0], "aura"
-        else:
-            ability_name, ability_type = zen_match[0], "zen"
-        await _embed_ability_mods(bot_self, ctx, ability_name, ability_type)
+    candidates = [
+        (match, kind)
+        for match, kind in ((aura_match, "aura"), (zen_match, "zen"))
+        if match is not None
+    ]
+    if candidates:
+        # Higher score wins; on a tie the aura (listed first) wins.
+        best, ability_type = max(candidates, key=lambda c: c[0][1])
+        await _embed_ability_mods(bot_self, ctx, best[0], ability_type)
         return
 
     mod_names = list({m["name"] for m in ship_mods})
@@ -186,7 +185,7 @@ async def embed_mod_info(bot_self, ctx, raw_input):
     ]
 
     # Group by mod_id: collect ships with their apex status per distinct mod entry
-    by_mod_id = {}
+    by_mod_id: dict[int, dict[str, Any]] = {}
     for m in instances:
         mid = m["mod_id"]
         if mid not in by_mod_id:
@@ -204,7 +203,7 @@ async def embed_mod_info(bot_self, ctx, raw_input):
 
     # Merge mod_ids that share the same ability — key by first description line only,
     # since higher rarities append different effect numbers after the first line
-    variants = {}
+    variants: dict[str, dict[str, Any]] = {}
     for data in by_mod_id.values():
         key = data["description"].split("\n")[0] if data["description"] else ""
         if key not in variants:
