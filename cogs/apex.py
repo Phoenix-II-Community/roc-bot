@@ -1,6 +1,7 @@
 from discord.ext import commands
 
 from res.apex import (
+    embed_apex_detail,
     embed_apex_mod_list,
     embed_apex_rank_list,
     embed_apex_ranks,
@@ -41,6 +42,11 @@ class ApexCog(commands.Cog, name="Apexs"):
             await ctx.send("Need a mod for example, shield breaker.")
         else:
             await embed_apex_mod_list(self, ctx, type)
+
+    @apex.command(name="info", help="Full details for a specific ship apex (eg. NC-271 delta)")
+    @commands.guild_only()
+    async def info(self, ctx, ship: str, rank: str):
+        await embed_apex_detail(self, ctx, ship, rank)
 
     @apex.command(name="search", help="list apexes for a specific ship")
     @commands.guild_only()

@@ -1,7 +1,7 @@
 import discord.ext.commands
 from rapidfuzz import process
 
-from res.common import customemoji, sanitise_input
+from res.common import customemoji, get_em_colour, sanitise_input
 from res.data import (
     apex_price,
     apex_ships,
@@ -9,9 +9,12 @@ from res.data import (
     apex_types,
     aura_names,
     ship_names,
+    shortcuts,
     zen_names,
 )
 from res.sqlite_util import sql_apex_obj
+
+_APEX_IMG_BASE = "https://raw.githubusercontent.com/Phoenix-II-Community/roc-bot/refs/heads/v3/ships/"
 
 
 async def embed_apex_ranks(ctx):
@@ -68,7 +71,7 @@ async def embed_apex_mod_list(self, ctx, mod):
             emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
             emoji_affinity = customemoji(self, i["affinity"])
             description.append(
-                f"{emoji_affinity} {emoji_apex} {i['name']} {i['rank']} - {i['apex_ability']} {emoji_type} (¢{i['cost']})"
+                f"{emoji_affinity} {emoji_apex} {i['name']} {i['rank']} - {type} {emoji_type} (¢{i['cost']})"
             )
     embed = discord.Embed(title=title, description="\n".join(description))
     await ctx.send(embed=embed)
@@ -88,15 +91,30 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
         print(ship)
         filters_applied.append(f"Ship: {ship}")
 
-    if mod:
-        mod = process.extractOne(mod.title(), apex_types)[0]
-        filters_applied.append(f"Mod: {mod}")
+    user_aura, user_zen = aura, zen
 
-    if aura:
+    if mod:
+        expanded = shortcuts.get(mod.lower(), mod) if len(mod) <= 4 else mod
+        expanded_title = expanded.title()
+        if expanded_title in aura_names:
+            aura = expanded_title
+            mod = None
+            filters_applied.append(f"Aura: {aura}")
+        elif expanded_title in zen_names:
+            zen = expanded_title
+            mod = None
+            filters_applied.append(f"Zen: {zen}")
+        else:
+            mod = process.extractOne(expanded_title, apex_types)[0]
+            filters_applied.append(f"Mod: {mod}")
+
+    if user_aura:
+        aura = shortcuts.get(user_aura.lower(), user_aura) if len(user_aura) <= 4 else user_aura
         aura = process.extractOne(aura.title(), aura_names)[0]
         filters_applied.append(f"Aura: {aura}")
 
-    if zen:
+    if user_zen:
+        zen = shortcuts.get(user_zen.lower(), user_zen) if len(user_zen) <= 4 else user_zen
         zen = process.extractOne(zen.title(), zen_names)[0]
         filters_applied.append(f"Zen: {zen}")
 
@@ -120,11 +138,42 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
         apex_ability = find_apex_type(i)
         emoji_ability = customemoji(self, apex_ability)
         description.append(
-            f"{emoji_affinity} {emoji_apex} {i['name']} {i['apex']} - {apex_ability} {emoji_ability}"
+            f"{emoji_affinity} {emoji_apex} {i['rank']} {i['apex']} - {apex_ability} {emoji_ability} (¢{i['cost']:,})"
         )
 
     title = f"Apex Search: {', '.join(filters_applied)}"
     embed = discord.Embed(title=title, description="\n".join(description))
+    await ctx.send(embed=embed)
+
+
+async def embed_apex_detail(self, ctx, ship, rank):
+    ship = process.extractOne(ship, ship_names)[0]
+    ship_apexes = [a for a in apex_ships if a["name"] == ship]
+    if not ship_apexes:
+        await ctx.send(f"No apexes found for {ship}.")
+        return
+
+    available_ranks = [a["rank"] for a in ship_apexes]
+    matched_rank = process.extractOne(rank.upper(), available_ranks)[0]
+    apex = next((a for a in ship_apexes if a["rank"] == matched_rank), None)
+    if not apex:
+        await ctx.send(f"No {matched_rank} apex found for {ship}.")
+        return
+
+    apex_index = apex["apex_num"]
+    ability = find_apex_type(apex)
+    ship_apex = sanitise_input(apex["name"].lower() + matched_rank.upper())
+    emoji_apex = discord.utils.get(self.client.emojis, name=ship_apex)
+
+    embed = discord.Embed(
+        title=f"{emoji_apex} {ship} {matched_rank}",
+        colour=get_em_colour(apex["affinity"]),
+    )
+    embed.add_field(name="Cost", value=f"¢{apex['cost']:,}", inline=True)
+    embed.add_field(name="Apex", value=apex["apex"], inline=True)
+    embed.add_field(name="Type", value=ability, inline=True)
+    embed.add_field(name="Description", value=apex["a_desc"], inline=False)
+    embed.set_image(url=f"{_APEX_IMG_BASE}ship_{apex['id']}_apex_{apex_index}.png")
     await ctx.send(embed=embed)
 
 

@@ -1,47 +1,37 @@
-import inspect
-
 from discord.ext import commands
-from res.mods import mod_aura, mod_ship, mod_weapon, mod_zen
+
+from res.mods import embed_mod_info, embed_mod_rarity, embed_mod_ship
 
 
-class ModCog(commands.Cog, name="Mod Commands"):
-    """ModCog"""
-
+class ModCog(commands.Cog, name="Mods"):
     def __init__(self, client):
         self.client = client
 
-    @commands.hybrid_group(invoke_without_command=True)
+    @commands.Cog.listener()
+    async def on_ready(self):
+        print("Mods cog loaded...")
+
+    @commands.hybrid_group(invoke_without_command=True, help="Mod commands")
     @commands.guild_only()
-    async def Mods(self, ctx, *, arg1=None):
-        sc = inspect.stack()[0][3]
-        if ctx.invoked_subcommand is None and arg1 is None:
-            await ctx.send("Invalid Mod command passed.")
-        else:
-            await ctx.send(embed=Mods(ctx, sc, arg1).p_embed())
+    async def mod(self, ctx):
+        if ctx.invoked_subcommand is None:
+            await ctx.send("Commands: `/mod ship <ship>`, `/mod info <mod>`, `/mod rarity <rarity>`")
 
-    @Mods.command(aliases=["weapons"])
-    async def weapon(self, ctx, *, arg1=None):
-        sc = inspect.stack()[0][3]
-        await ctx.send(embed=Mods(ctx, sc, arg1).p_embed())
+    @mod.command(name="ship", help="List all mods for a ship")
+    @commands.guild_only()
+    async def ship(self, ctx, *, ship: str):
+        await embed_mod_ship(self, ctx, ship)
 
-    @Mods.command(aliases=["auras"])
-    async def aura(self, ctx, *, arg1=None):
-        sc = inspect.stack()[0][3]
-        await ctx.send(embed=Mods(ctx, sc, arg1).p_embed())
+    @mod.command(name="info", help="Details for a specific mod")
+    @commands.guild_only()
+    async def info(self, ctx, *, mod: str):
+        await embed_mod_info(self, ctx, mod)
 
-    @Mods.command(aliases=["zens"])
-    async def zen(self, ctx, *, arg1=None):
-        sc = inspect.stack()[0][3]
-        await ctx.send(embed=Mods(ctx, sc, arg1).p_embed())
-
-    @Mods.command(aliases=["apexes"])
-    async def apex(self, ctx, *, arg1=None):
-        sc = inspect.stack()[0][3]
-        await ctx.send(embed=ModMods(ctx, sc, arg1).p_embed())
+    @mod.command(name="rarity", help="List all mods of a given rarity")
+    @commands.guild_only()
+    async def rarity(self, ctx, *, rarity: str):
+        await embed_mod_rarity(self, ctx, rarity)
 
 
-# The setup function below is necessary. Remember we give client.add_cog() the
-# name of the class in this case ShipCog.
-# When we load the cog, we use the name of the file.
 async def setup(client) -> None:
     await client.add_cog(ModCog(client))

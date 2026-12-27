@@ -14,8 +14,8 @@ from res.data import (
     invader_names,
     ships_all,
     ships_name_by_num,
+    shortcuts,
 )
-from res.sqlite_util import shortcut_obj
 
 
 def get_ships():
@@ -89,9 +89,9 @@ def argument_parser(sc, arg1):
             return arg1
     else:
         if len(clean_arg1) <= 4:
-            shortcut = shortcut_obj(clean_arg1.lower())
-            if len(shortcut) > 0:
-                return shortcut[0]["name"]
+            name = shortcuts.get(clean_arg1.lower())
+            if name:
+                return name
         else:
             arg_found = process.extractOne(clean_arg1, arg_list)
             return arg_found[0]
@@ -247,7 +247,7 @@ class ShipData:
         embed = discord.Embed(title=title, description=desc, colour=col).set_thumbnail(
             url=self.img_url
         )
-        embed.set_footer(text=f"Ship {self.s_obj[0]}")
+        embed.set_footer(text=f"Ship {self.s_obj['number']}")
         return embed
 
     def detail_embed(self, ship_name):

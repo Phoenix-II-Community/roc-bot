@@ -58,12 +58,15 @@ apex_num: List[sqlite3.Row] = sqlite_util.sql_apex_num_obj()
 apex_price: List[sqlite3.Row] = sqlite_util.sql_p_a_obj()
 apex_ships: List[sqlite3.Row] = sqlite_util.sql_apex_all_obj()  # all apex ships
 arg_list: List = sqlite_util.sql_arg_list()
+shortcuts: dict = sqlite_util.sql_shortcuts_dict()
 invader_all: List[sqlite3.Row] = sqlite_util.sql_invader_obj()
 invader_names: List = sqlite_util.get_invader_names()
 
 price_weapon: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("weapon")
 price_aura: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("aura")
 price_zen: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("zen")
+
+ship_mods: List[sqlite3.Row] = sqlite_util.sql_all_ship_mods()
 
 """
 Except for the detail command the embeds used have the same basic parts.
