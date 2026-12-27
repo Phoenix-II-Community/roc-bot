@@ -1,5 +1,3 @@
-import discord
-from discord import app_commands, client
 from discord.ext import commands
 
 from res.common import ShipLister

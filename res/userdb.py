@@ -123,7 +123,11 @@ async def unlink_account(discord_id: str, slot: int) -> str:
                 (str(discord_id), slot),
             )
             con.commit()
-            return f"Slot {slot} unlinked." if cur.rowcount > 0 else f"No account in slot {slot}."
+            return (
+                f"Slot {slot} unlinked."
+                if cur.rowcount > 0
+                else f"No account in slot {slot}."
+            )
         finally:
             con.close()
 
@@ -142,7 +146,9 @@ def get_accounts(discord_id: str) -> list[dict]:
         con.close()
 
 
-async def set_notification(discord_id: str, slot: int, difficulty: str, enabled: bool) -> str:
+async def set_notification(
+    discord_id: str, slot: int, difficulty: str, enabled: bool
+) -> str:
     """Subscribe or unsubscribe a slot from rank-loss notifications for a difficulty."""
     async with _lock:
         con = sqlite3.connect(_DB)
@@ -188,7 +194,9 @@ def get_all_notification_subscriptions() -> list[dict]:
         con.close()
 
 
-async def update_last_rank(discord_id: str, slot: int, difficulty: str, rank: int) -> None:
+async def update_last_rank(
+    discord_id: str, slot: int, difficulty: str, rank: int
+) -> None:
     """Update the stored rank after a check — used by the background rank checker."""
     async with _lock:
         con = sqlite3.connect(_DB)

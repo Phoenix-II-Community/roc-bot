@@ -43,7 +43,6 @@ from rapidfuzz import process
 #     return s_obj
 
 
-
 ############################################################################
 # was originally in mission.py module but got yanked out with the v3 refactor
 ############################################################################
@@ -587,7 +586,9 @@ def log_mission(stage_id: str, wave_types: list, acts: int) -> None:
             logged_at   TEXT    NOT NULL DEFAULT (datetime('now'))
         )"""
     )
-    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_mission_log ON mission_log(day, difficulty)")
+    c.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_mission_log ON mission_log(day, difficulty)"
+    )
     c.execute(
         "INSERT OR IGNORE INTO mission_log (day, difficulty, stage_id, wave_json, acts)"
         " VALUES (?, ?, ?, ?, ?)",

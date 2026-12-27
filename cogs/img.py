@@ -3,7 +3,7 @@ import discord.ext.commands
 from discord import app_commands
 from discord.ext import commands
 
-from res.common import ShipData, customemoji, sanitise_input, ship_search
+from res.common import ShipData, customemoji
 from res.data import apex_num, apex_tier
 
 

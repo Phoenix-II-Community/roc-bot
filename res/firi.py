@@ -4,15 +4,20 @@ import io
 from types import SimpleNamespace
 
 import discord
+from p2client import (
+    ClientOutdated,
+    fetch_stages,
+    get_leaderboard_mod_stats,
+    get_session,
+    resilient,
+    stage_intel,
+)
 
 from res.common import customemoji
 from res.data import ships_all
-from p2client import ClientOutdated, fetch_stages, get_leaderboard_mod_stats, get_session, resilient, stage_intel
-
 from res.firi_display import _game_ship_name, _specialist_heading, _stage_title_parts
 from res.mission_image import render_stage
 from res.sqlite_util import log_mission
-
 
 OUTDATED_MSG = (
     "The game is asking for a newer app version, so live mission data is unavailable "
@@ -67,7 +72,6 @@ _DIFF_ORDER = {"easy": 0, "normal": 1, "hard": 2}
 _DIFF_STAR = {"easy": "S2", "normal": "S3", "hard": "S4"}
 _COMMUNITY_COLOUR = 0x5865F2
 _VIP_COLOUR = 0xFFD700
-
 
 
 def _specialist_label(ship_ids: list[int]) -> str:
@@ -220,7 +224,10 @@ async def embed_daily_missions(ctx, http) -> None:
             diff = stage["name"].rsplit("/", 1)[-1].rsplit("-", 1)[0]
             star = _DIFF_STAR.get(diff, diff.upper())
             specialist_fields.append(
-                (f"{star} Specialist {_specialist_heading(ship_ids, ns)}", _specialist_field_value(ship_ids, ns))
+                (
+                    f"{star} Specialist {_specialist_heading(ship_ids, ns)}",
+                    _specialist_field_value(ship_ids, ns),
+                )
             )
 
     embed = discord.Embed(

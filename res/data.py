@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
 import sqlite3
-from typing import List
 
 import res.sqlite_util as sqlite_util
 
@@ -44,29 +42,29 @@ import res.sqlite_util as sqlite_util
 # Kada Veni Alpha: Pulse Directive
 
 
-ships_all: List[sqlite3.Row] = sqlite_util.get_ships()
-ships_name_by_num: List = sqlite_util.get_ships_player_num()
-damage_brackets: List = sqlite_util.sql_dmg_brackets()
+ships_all: list[sqlite3.Row] = sqlite_util.get_ships()
+ships_name_by_num: list = sqlite_util.get_ships_player_num()
+damage_brackets: list = sqlite_util.sql_dmg_brackets()
 
-apex_tier: List = sqlite_util.sql_rank_obj()       # list of apex rank names
-apex_types: List = sqlite_util.sql_type_obj()       # list of apex type names
-aura_names: List = sqlite_util.sql_aura_name_obj()  # list of aura names
-ship_names: List = sqlite_util.sql_ship_name_obj()  # list of ship names
-zen_names: List = sqlite_util.sql_zen_name_obj()    # list of zen names
+apex_tier: list = sqlite_util.sql_rank_obj()  # list of apex rank names
+apex_types: list = sqlite_util.sql_type_obj()  # list of apex type names
+aura_names: list = sqlite_util.sql_aura_name_obj()  # list of aura names
+ship_names: list = sqlite_util.sql_ship_name_obj()  # list of ship names
+zen_names: list = sqlite_util.sql_zen_name_obj()  # list of zen names
 
-apex_num: List[sqlite3.Row] = sqlite_util.sql_apex_num_obj()
-apex_price: List[sqlite3.Row] = sqlite_util.sql_p_a_obj()
-apex_ships: List[sqlite3.Row] = sqlite_util.sql_apex_all_obj()  # all apex ships
-arg_list: List = sqlite_util.sql_arg_list()
+apex_num: list[sqlite3.Row] = sqlite_util.sql_apex_num_obj()
+apex_price: list[sqlite3.Row] = sqlite_util.sql_p_a_obj()
+apex_ships: list[sqlite3.Row] = sqlite_util.sql_apex_all_obj()  # all apex ships
+arg_list: list = sqlite_util.sql_arg_list()
 shortcuts: dict = sqlite_util.sql_shortcuts_dict()
-invader_all: List[sqlite3.Row] = sqlite_util.sql_invader_obj()
-invader_names: List = sqlite_util.get_invader_names()
+invader_all: list[sqlite3.Row] = sqlite_util.sql_invader_obj()
+invader_names: list = sqlite_util.get_invader_names()
 
-price_weapon: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("weapon")
-price_aura: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("aura")
-price_zen: List[sqlite3.Row] = sqlite_util.sql_p_s_obj("zen")
+price_weapon: list[sqlite3.Row] = sqlite_util.sql_p_s_obj("weapon")
+price_aura: list[sqlite3.Row] = sqlite_util.sql_p_s_obj("aura")
+price_zen: list[sqlite3.Row] = sqlite_util.sql_p_s_obj("zen")
 
-ship_mods: List[sqlite3.Row] = sqlite_util.sql_all_ship_mods()
+ship_mods: list[sqlite3.Row] = sqlite_util.sql_all_ship_mods()
 
 """
 Except for the detail command the embeds used have the same basic parts.

@@ -4,8 +4,6 @@ import asyncio
 from types import SimpleNamespace
 
 import discord
-from rapidfuzz import process as fuzz
-
 from p2client import (
     current_day_number,
     fetch_stage_ids,
@@ -17,6 +15,8 @@ from p2client import (
     resilient,
     resolve_stage_id,
 )
+from rapidfuzz import process as fuzz
+
 from res.common import customemoji, sanitise_input
 from res.data import apex_ships, ships_name_by_num
 from res.firi import stages_or_reply
@@ -133,7 +133,9 @@ def _fmt_entry(e: dict, ns=None, max_score: int = 0, highlight: bool = False) ->
 class LadderView(discord.ui.View):
     """Paginated leaderboard view. Pages are pre-rendered at construction; buttons just swap them."""
 
-    def __init__(self, entries: list[dict], ns, max_score: int, title: str, colour: int):
+    def __init__(
+        self, entries: list[dict], ns, max_score: int, title: str, colour: int
+    ):
         super().__init__(timeout=120)
         self.title = title
         self.colour = colour
@@ -142,7 +144,9 @@ class LadderView(discord.ui.View):
         self.total = len(entries)
         self._refresh_buttons()
 
-    def _paginate(self, entries: list[dict], ns, max_score: int) -> list[tuple[int, int, str]]:
+    def _paginate(
+        self, entries: list[dict], ns, max_score: int
+    ) -> list[tuple[int, int, str]]:
         """Pre-render entries into pages of up to _PAGE_SIZE entries."""
         pages = []
         for i in range(0, len(entries), _PAGE_SIZE):
@@ -164,13 +168,17 @@ class LadderView(discord.ui.View):
         return embed
 
     @discord.ui.button(label="◀", style=discord.ButtonStyle.secondary)
-    async def prev_btn(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+    async def prev_btn(
+        self, interaction: discord.Interaction, button: discord.ui.Button
+    ) -> None:
         self.page -= 1
         self._refresh_buttons()
         await interaction.response.edit_message(embed=self.build_embed(), view=self)
 
     @discord.ui.button(label="▶", style=discord.ButtonStyle.secondary)
-    async def next_btn(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+    async def next_btn(
+        self, interaction: discord.Interaction, button: discord.ui.Button
+    ) -> None:
         self.page += 1
         self._refresh_buttons()
         await interaction.response.edit_message(embed=self.build_embed(), view=self)
@@ -201,7 +209,9 @@ async def embed_ladder(ctx, http, stage: str = "sss") -> None:
     ns = SimpleNamespace(client=ctx.bot)
     marshal = customemoji(ns, "marshal")
     max_score = _mission_max_score(entries)
-    view = LadderView(entries, ns, max_score, f"{marshal} {tier} · Mission {day}", colour)
+    view = LadderView(
+        entries, ns, max_score, f"{marshal} {tier} · Mission {day}", colour
+    )
     await ctx.send(embed=view.build_embed(), view=view)
 
 
@@ -212,7 +222,11 @@ async def embed_ladder_specialist(ctx, http) -> None:
         return
 
     specialist = next(
-        (s for s in stages if "daily-marshal" in s["name"] and s.get("specialist_ship_ids")),
+        (
+            s
+            for s in stages
+            if "daily-marshal" in s["name"] and s.get("specialist_ship_ids")
+        ),
         None,
     )
     if specialist is None:
@@ -241,7 +255,13 @@ async def embed_ladder_specialist(ctx, http) -> None:
     _, tier, day, colour = _stage_title_parts(stage_id)
     marshal = customemoji(ns, "marshal")
     max_score = _mission_max_score(entries)
-    view = LadderView(entries, ns, max_score, f"{marshal} {tier} Specialist {heading} · Mission {day}", colour)
+    view = LadderView(
+        entries,
+        ns,
+        max_score,
+        f"{marshal} {tier} Specialist {heading} · Mission {day}",
+        colour,
+    )
     await ctx.send(embed=view.build_embed(), view=view)
 
 
@@ -272,7 +292,7 @@ async def embed_ladder_search(ctx, http, pilot: str, stage: str | None = None) -
     found_any = False
     matched_name = None
 
-    for sid, entries in zip(stage_ids, results):
+    for sid, entries in zip(stage_ids, results, strict=True):
         if isinstance(entries, Exception) or not entries:
             continue
         names = [e["pilot"] for e in entries]
@@ -290,7 +310,9 @@ async def embed_ladder_search(ctx, http, pilot: str, stage: str | None = None) -
             progress = _progress_display(e, max_score)
             ship = _ship_apex_str(e, ns)
             ship_part = f" {ship}" if ship else ""
-            summary_lines.append(f"**{tier}** rank **{e['rank']}** {progress} `{e['time_str']}`{ship_part}")
+            summary_lines.append(
+                f"**{tier}** rank **{e['rank']}** {progress} `{e['time_str']}`{ship_part}"
+            )
         else:
             start = max(0, idx - 3)
             end = min(len(entries), idx + 4)
@@ -321,7 +343,7 @@ async def embed_ladder_search(ctx, http, pilot: str, stage: str | None = None) -
     if not found_any:
         counts = {
             sid: len(e) if not isinstance(e, Exception) else 0
-            for sid, e in zip(stage_ids, results)
+            for sid, e in zip(stage_ids, results, strict=True)
         }
         detail = ", ".join(
             f"{sid.split('/')[-1]}: {n} entries" for sid, n in counts.items()

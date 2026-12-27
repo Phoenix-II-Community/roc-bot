@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 import random
 import re
 import unicodedata
-from typing import List
 
 import discord.ext.commands
 from discord.ext import commands
@@ -34,7 +32,7 @@ def ship_search(find_this):
 
 
 def invader_search(find_this):
-    if find_this != None:
+    if find_this is not None:
         found_this = process.extractOne(find_this, invader_names)
         print(f" invader_search result {found_this}")
         invader_name = found_this[0]

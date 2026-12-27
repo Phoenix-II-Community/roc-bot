@@ -48,3 +48,19 @@ async def test_all_extensions_load(offline):
         for ext in list(bot.extensions):
             await bot.unload_extension(ext)
         await bot.close()
+
+
+async def test_weapon_subcommands():
+    bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
+    try:
+        await bot.load_extension("cogs.weapon")
+        subs = {c.name for c in bot.get_command("weapon").commands}
+        assert subs == {
+            "affinity",
+            "damage",
+            "highimpact",
+            "armorpiercing",
+            "shieldbreaker",
+        }
+    finally:
+        await bot.close()

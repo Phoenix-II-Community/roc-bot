@@ -43,7 +43,9 @@ class ApexCog(commands.Cog, name="Apexs"):
         else:
             await embed_apex_mod_list(self, ctx, type)
 
-    @apex.command(name="info", help="Full details for a specific ship apex (eg. NC-271 delta)")
+    @apex.command(
+        name="info", help="Full details for a specific ship apex (eg. NC-271 delta)"
+    )
     @commands.guild_only()
     async def info(self, ctx, ship: str, rank: str):
         await embed_apex_detail(self, ctx, ship, rank)

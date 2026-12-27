@@ -15,7 +15,9 @@ class DailyCog(commands.Cog, name="Daily Commands"):
         cog = self.client.get_cog("Firi")
         return cog.http if cog else None
 
-    @commands.hybrid_command(name="daily", description="Current daily missions (SS / SSS / SSSS)")
+    @commands.hybrid_command(
+        name="daily", description="Current daily missions (SS / SSS / SSSS)"
+    )
     @commands.guild_only()
     async def daily(self, ctx):
         http = self._http()

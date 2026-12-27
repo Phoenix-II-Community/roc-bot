@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 import discord.ext.commands
+
 from res.data import apex_price, price_aura, price_weapon, price_zen
 
 _price_cache = {"weapon": price_weapon, "aura": price_aura, "zen": price_zen}

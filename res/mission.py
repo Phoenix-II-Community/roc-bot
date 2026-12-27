@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import discord.ext.commands
 
@@ -47,16 +46,12 @@ class Mission:
     def mission_number(self):
         if self.sub_com == "next":
             return (self.mission_epoch + 1) + (
-                datetime.now(timezone.utc)
-                - datetime(2019, 8, 19, 0, 0, 0, tzinfo=timezone.utc)
+                datetime.now(UTC) - datetime(2019, 8, 19, 0, 0, 0, tzinfo=UTC)
             ).days
         else:
             return (
                 self.mission_epoch
-                + (
-                    datetime.now(timezone.utc)
-                    - datetime(2019, 8, 19, 0, 0, 0, tzinfo=timezone.utc)
-                ).days
+                + (datetime.now(UTC) - datetime(2019, 8, 19, 0, 0, 0, tzinfo=UTC)).days
             )
 
     # The game current has a 21 mission rotation. Based on an offset start date
@@ -64,9 +59,7 @@ class Mission:
     # This will give us the position of the mission rotation in UTC time
     # because that's what the game servers use. Function uses aware values.
     def day_number(self):
-        days = (
-            datetime.now(timezone.utc) - datetime(2019, 8, 18, tzinfo=timezone.utc)
-        ).days
+        days = (datetime.now(UTC) - datetime(2019, 8, 18, tzinfo=UTC)).days
         if self.sub_com == "next":
             days += 1
         return days % 21 or 21

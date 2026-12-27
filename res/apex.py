@@ -109,17 +109,26 @@ async def embed_apex_search_list(self, ctx, ship=None, mod=None, aura=None, zen=
             filters_applied.append(f"Mod: {mod}")
 
     if user_aura:
-        aura = shortcuts.get(user_aura.lower(), user_aura) if len(user_aura) <= 4 else user_aura
+        aura = (
+            shortcuts.get(user_aura.lower(), user_aura)
+            if len(user_aura) <= 4
+            else user_aura
+        )
         aura = process.extractOne(aura.title(), aura_names)[0]
         filters_applied.append(f"Aura: {aura}")
 
     if user_zen:
-        zen = shortcuts.get(user_zen.lower(), user_zen) if len(user_zen) <= 4 else user_zen
+        zen = (
+            shortcuts.get(user_zen.lower(), user_zen)
+            if len(user_zen) <= 4
+            else user_zen
+        )
         zen = process.extractOne(zen.title(), zen_names)[0]
         filters_applied.append(f"Zen: {zen}")
 
     results = [
-        i for i in apex_ships
+        i
+        for i in apex_ships
         if (ship is None or i["name"] == ship)
         and (mod is None or i["apex"] == mod)
         and (aura is None or (i["type"] == "aura" and i["aura"] == aura))

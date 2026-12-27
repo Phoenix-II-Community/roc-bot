@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import discord
 from rapidfuzz import process
 
@@ -6,28 +5,28 @@ from res.common import customemoji, embed_pagination, sanitise_input, ship_searc
 from res.data import aura_names, ship_mods, ships_all, shortcuts, zen_names
 
 RARITY_EMOJI = {
-    "Common":     "⬜",
-    "Uncommon":   "🟩",
-    "Rare":       "🟦",
+    "Common": "⬜",
+    "Uncommon": "🟩",
+    "Rare": "🟦",
     "Super Rare": "🟪",
     "Ultra Rare": "🟥",
-    "Legendary":  "🟨",
+    "Legendary": "🟨",
 }
 
 RARITY_COLOUR = {
-    "Common":     0xFFFFFF,
-    "Uncommon":   0x57C87B,
-    "Rare":       0x4A90D9,
+    "Common": 0xFFFFFF,
+    "Uncommon": 0x57C87B,
+    "Rare": 0x4A90D9,
     "Super Rare": 0xA855F7,
     "Ultra Rare": 0xE53E3E,
-    "Legendary":  0xF6C90E,
+    "Legendary": 0xF6C90E,
 }
 
 TYPE_LABEL = {
     "weapon": "Weapon",
-    "aura":   "Aura",
-    "zen":    "Zen",
-    "ship":   "Ship",
+    "aura": "Aura",
+    "zen": "Zen",
+    "ship": "Ship",
 }
 
 
@@ -74,7 +73,10 @@ async def embed_mod_ship(bot_self, ctx, raw_input):
             name = f"~~{m['name']}~~" if unconfirmed else m["name"]
             if m["is_apex"] and m["apex_rank"]:
                 apex_name = sanitise_input(ship_name.lower() + m["apex_rank"].upper())
-                apex_emoji = discord.utils.get(bot_self.client.emojis, name=apex_name) or f"[{apex_name}]"
+                apex_emoji = (
+                    discord.utils.get(bot_self.client.emojis, name=apex_name)
+                    or f"[{apex_name}]"
+                )
                 lines.append(f"{emoji} {name} {apex_emoji}")
             else:
                 lines.append(f"{emoji} {name}")
@@ -97,9 +99,20 @@ async def embed_mod_ship(bot_self, ctx, raw_input):
 
 
 async def _embed_ability_mods(bot_self, ctx, ability_name, ability_type):
-    RARITY_ORDER = ["Common", "Uncommon", "Rare", "Super Rare", "Ultra Rare", "Legendary"]
+    RARITY_ORDER = [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Super Rare",
+        "Ultra Rare",
+        "Legendary",
+    ]
     ability_ships = {s["number"] for s in ships_all if s[ability_type] == ability_name}
-    relevant = [m for m in ship_mods if m["ship_id"] in ability_ships and m["mod_type"] == ability_type]
+    relevant = [
+        m
+        for m in ship_mods
+        if m["ship_id"] in ability_ships and m["mod_type"] == ability_type
+    ]
 
     seen = {}
     for m in relevant:
@@ -111,7 +124,9 @@ async def _embed_ability_mods(bot_self, ctx, ability_name, ability_type):
 
     lines = []
     for name in sorted(seen):
-        rarities = sorted(seen[name], key=lambda r: RARITY_ORDER.index(r) if r in RARITY_ORDER else 99)
+        rarities = sorted(
+            seen[name], key=lambda r: RARITY_ORDER.index(r) if r in RARITY_ORDER else 99
+        )
         lines.append("".join(_rarity_emoji(r) for r in rarities) + f" {name}")
 
     emoji = customemoji(bot_self, ability_name)
@@ -138,7 +153,9 @@ async def embed_mod_info(bot_self, ctx, raw_input):
     if aura_match or zen_match:
         if aura_match and zen_match:
             ability_name, ability_type = (
-                (aura_match[0], "aura") if aura_match[1] >= zen_match[1] else (zen_match[0], "zen")
+                (aura_match[0], "aura")
+                if aura_match[1] >= zen_match[1]
+                else (zen_match[0], "zen")
             )
         elif aura_match:
             ability_name, ability_type = aura_match[0], "aura"
@@ -159,7 +176,14 @@ async def embed_mod_info(bot_self, ctx, raw_input):
         await ctx.send(f'No data for mod "{mod_name}".')
         return
 
-    RARITY_ORDER = ["Common", "Uncommon", "Rare", "Super Rare", "Ultra Rare", "Legendary"]
+    RARITY_ORDER = [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Super Rare",
+        "Ultra Rare",
+        "Legendary",
+    ]
 
     # Group by mod_id: collect ships with their apex status per distinct mod entry
     by_mod_id = {}
@@ -172,7 +196,10 @@ async def embed_mod_info(bot_self, ctx, raw_input):
                 "mod_type": m["mod_type"],
                 "ships": {},  # ship_name -> (is_apex, apex_rank)
             }
-        ship = next((s["name"] for s in ships_all if s["number"] == m["ship_id"]), str(m["ship_id"]))
+        ship = next(
+            (s["name"] for s in ships_all if s["number"] == m["ship_id"]),
+            str(m["ship_id"]),
+        )
         by_mod_id[mid]["ships"][ship] = (m["is_apex"], m["apex_rank"])
 
     # Merge mod_ids that share the same ability — key by first description line only,
@@ -187,11 +214,17 @@ async def embed_mod_info(bot_self, ctx, raw_input):
         variants[key]["ships"].update(data["ships"])
 
     for v in variants.values():
-        v["rarities"].sort(key=lambda r: RARITY_ORDER.index(r) if r in RARITY_ORDER else 99)
+        v["rarities"].sort(
+            key=lambda r: RARITY_ORDER.index(r) if r in RARITY_ORDER else 99
+        )
 
     mod_type_label = TYPE_LABEL.get(instances[0]["mod_type"], instances[0]["mod_type"])
     all_rarities = [r for v in variants.values() for r in v["rarities"]]
-    highest = max(all_rarities, key=lambda r: RARITY_ORDER.index(r) if r in RARITY_ORDER else -1, default="Unknown")
+    highest = max(
+        all_rarities,
+        key=lambda r: RARITY_ORDER.index(r) if r in RARITY_ORDER else -1,
+        default="Unknown",
+    )
     col = RARITY_COLOUR.get(highest, 0x808080)
 
     total_ships = len(ships_all)
@@ -217,7 +250,12 @@ async def embed_mod_info(bot_self, ctx, raw_input):
         # desc is already the first line; get effects from the lowest-rarity instance
         flavour = desc
         full_desc = next(
-            (m["description"] or "" for m in instances if m["description"] and "\n" in m["description"]), ""
+            (
+                m["description"] or ""
+                for m in instances
+                if m["description"] and "\n" in m["description"]
+            ),
+            "",
         )
         effects = full_desc.split("\n", 1)[1] if "\n" in full_desc else None
         rarity_str = "  ".join(f"{_rarity_emoji(r)} {r}" for r in rarities)
@@ -230,7 +268,9 @@ async def embed_mod_info(bot_self, ctx, raw_input):
         embed.add_field(name="Rarity", value=rarity_str, inline=False)
         if effects:
             embed.add_field(name="Effect", value=effects, inline=False)
-        embed.add_field(name=f"Ships ({len(data['ships'])})", value=ships_str, inline=False)
+        embed.add_field(
+            name=f"Ships ({len(data['ships'])})", value=ships_str, inline=False
+        )
         await ctx.send(embed=embed)
     else:
         lines = []

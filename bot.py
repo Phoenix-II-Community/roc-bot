@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 import asyncio
 import logging
 import sys
 import traceback
-from typing import Literal, Optional
+from typing import Literal
 
 import discord
 import discord.ext.commands
@@ -50,7 +49,7 @@ async def load():
     for extension in initial_extensions:
         try:
             await client.load_extension(extension)
-        except Exception as e:
+        except Exception:
             print(f"Failed to load extension {extension}.", file=sys.stderr)
             traceback.print_exc()
 
@@ -97,7 +96,7 @@ async def on_ready():
     # Changes our bots Playing Status. type=1(streaming) for a standard game you could remove type and url.
     game = discord.Game("Flying Centurion")
     await client.change_presence(status=discord.Status.online, activity=game)
-    print(f"Successfully logged in and booted...!")
+    print("Successfully logged in and booted...!")
 
 
 ################################################################
@@ -148,7 +147,7 @@ async def test(ctx):
 async def sync(
     ctx: commands.Context,
     guilds: commands.Greedy[discord.Object],
-    spec: Optional[Literal["~", "*", "^"]] = None,
+    spec: Literal["~", "*", "^"] | None = None,
 ) -> None:
     """Sync slash commands.
 

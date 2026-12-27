@@ -1,8 +1,6 @@
-import discord
-from discord import app_commands
 from discord.ext import commands
 
-from res.common import CategoryLister, ShipData, ShipLister
+from res.common import CategoryLister, ShipLister
 
 
 # Previously this was under the ship cog and it's a straight copy/paste.
@@ -50,7 +48,7 @@ class WeaponCog(commands.Cog, group_name="weapon"):
         aliases=["hi"],
     )
     @commands.guild_only()
-    async def damage(self, ctx):
+    async def highimpact(self, ctx):
         sc = "affinity"
         arg1 = "hi"
         await ShipLister(self, ctx, arg1, sc).create_embed()
@@ -61,7 +59,7 @@ class WeaponCog(commands.Cog, group_name="weapon"):
         aliases=["ap"],
     )
     @commands.guild_only()
-    async def damage(self, ctx):
+    async def armorpiercing(self, ctx):
         sc = "affinity"
         arg1 = "ap"
         await ShipLister(self, ctx, arg1, sc).create_embed()
@@ -72,7 +70,7 @@ class WeaponCog(commands.Cog, group_name="weapon"):
         aliases=["sb"],
     )
     @commands.guild_only()
-    async def damage(self, ctx):
+    async def shieldbreaker(self, ctx):
         sc = "affinity"
         arg1 = "sb"
         await ShipLister(self, ctx, arg1, sc).create_embed()

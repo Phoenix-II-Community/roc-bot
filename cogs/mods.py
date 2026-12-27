@@ -15,7 +15,9 @@ class ModCog(commands.Cog, name="Mods"):
     @commands.guild_only()
     async def mod(self, ctx):
         if ctx.invoked_subcommand is None:
-            await ctx.send("Commands: `/mod ship <ship>`, `/mod info <mod>`, `/mod rarity <rarity>`")
+            await ctx.send(
+                "Commands: `/mod ship <ship>`, `/mod info <mod>`, `/mod rarity <rarity>`"
+            )
 
     @mod.command(name="ship", help="List all mods for a ship")
     @commands.guild_only()

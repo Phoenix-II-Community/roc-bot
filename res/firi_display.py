@@ -31,6 +31,7 @@ def _specialist_heading(ship_ids: list[int], ns) -> str:
     Single ship  → ":emoji: Solo Mission"
     Pool of ships → ":phalanx: Phalanx Ships" (using common aura/zen theme)
     """
+
     def _emoji_prefix(name: str) -> str:
         e = str(customemoji(ns, name))
         return f"{e} " if not e.startswith("[") else ""
