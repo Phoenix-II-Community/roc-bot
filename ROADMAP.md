@@ -53,15 +53,13 @@ format (`*` / `**` bullets, ✅ ~~strikethrough~~ when done) and under 2,000 cha
 ** renderer done, command remaining
 
 ## 🧼 Application hygiene
-* formatting
-** ✅ ~~ruff lint + format clean~~
-** prints to logging + dead code remaining
+* ✅ ~~formatting - ruff, logging, dead code removed~~
 * types - still need to add these consistently
 * async
 ** ✅ ~~audit - no blocking network calls~~
 ** small sqlite calls remaining
 * tests
-** ✅ ~~offline tests for cog loading and `res/` helpers~~
+** ✅ ~~offline tests - cogs, helpers, user links~~
 ** more coverage remaining
 ```
 
@@ -92,26 +90,27 @@ Notes on the open feature items:
 
 Legend: ✅ done · ⏳ in progress · ⬜ not started
 
-- ⏳ **Tests** (12 tests, about 0.3 s)
+- ⏳ **Tests** (20 tests, about 0.4 s)
   - ✅ pytest + pytest-asyncio as dev dependencies; settings in `pyproject.toml`.
   - ✅ `tests/test_extensions.py`: every cog loads into a bot that never connects (sign-in and
     background loops stubbed) and registers its commands; `/weapon` subcommands pinned.
   - ✅ `tests/test_common.py`: `sanitise_input`, `customemoji` (found + `[name]` fallback),
     `embed_pagination` (2,000-char pages), `ship_search` (exact + fuzzy).
   - ✅ `tests/test_embeds.py`: `/mod ship|info|rarity` and `/apex rank` output.
-  - ⬜ More `res/` coverage: apex search/detail, `invaders`, `price`, `ShipLister` / `ShipData`,
-    `res/firi_display.py` (stage dict in, text out).
-  - ⬜ `res/userdb.py` against a temp DB: link (slot 1/2, third rejected, claimed pilot rejected),
-    unlink cascade, notifications.
+  - ✅ `tests/test_userdb.py`: temp DB; slots 1/2 and the cap, claimed pilot rejected, unlink cascade,
+    notifications, rank and name updates.
+  - ✅ `tests/test_display.py`: stage titles, ship names by game ID, invader embed. Found and fixed:
+    ship ID 0 showed the last ship instead of `#0`.
+  - ⬜ More `res/` coverage: apex search/detail, `price`, `ShipLister` / `ShipData`.
   - ⬜ Run before each merge to the default branch; consider a pre-push step.
 - ⏳ **Formatting**
   - ✅ ruff config (py313, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).
   - ✅ Autofixes, `ruff format`, hand fixes; `ruff check` is clean. Three `/weapon` commands shared the
     method name `damage`; renamed.
-  - ⬜ Debug `print()` calls → `logging` (`customemoji` prints every lookup; `ship_search`,
-    `invader_search`).
-  - ⬜ Dead code: commented-out SQL helpers in `res/sqlite_util.py`, the old loader in `bot.py`,
-    `sql_apex_search`, `sql_i_name_obj` / `sql_i_type_obj`.
+  - ✅ `print()` → `logging`: `bot.py` sets it up once (discord.log + console); modules use
+    `logging.getLogger(__name__)`; search and missing-emoji lines are debug-level.
+  - ✅ Dead code removed (about 230 lines of commented-out helpers, `sql_apex_search`). Kept on
+    purpose: `sql_daily_obj` (planned reuse) and the recovered apex SQL.
 - ⬜ **Types**: annotate consistently, `res/` first (a small Protocol for "has `.client.emojis`"),
   then pick a checker (`ty` or mypy) via uv.
 - ⏳ **Async**
