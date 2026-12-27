@@ -105,7 +105,7 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
     ship ID 0 showed the last ship instead of `#0`.
   - ⬜ More `res/` coverage: apex search/detail, `price`, `ShipLister` / `ShipData`.
   - ⬜ Run before each merge to the default branch; consider a pre-push step.
-- ⏳ **Formatting**
+- ✅ **Formatting**
   - ✅ ruff config (py315, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).
   - ✅ Autofixes, `ruff format`, hand fixes; `ruff check` is clean. Three `/weapon` commands shared the
     method name `damage`; renamed.
@@ -118,12 +118,11 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
   is clean. Turning it on found that a ship lookup could return `None` and crash later in embed code;
   it now raises a clear `LookupError`. New code gets annotations; old code is annotated when touched,
   not in one sweep.
-- ⏳ **Async**
+- ✅ **Async**
   - ✅ Audit: no blocking network or sleep calls (API traffic is aiohttp); ruff ASYNC rules clean.
   - Remaining sync work in async code is SQLite on small local files (milliseconds):
-    `res/userdb.py` (behind an `asyncio.Lock`), `sqlite_util.log_mission` (to be retired) and the rank
-    checker's reads.
-  - ⬜ Wrap `userdb` calls in `asyncio.to_thread` (low priority).
+    `sqlite_util.log_mission` (to be retired) and the rank checker's reads.
+  - ✅ `userdb` SQLite calls run in worker threads (`asyncio.to_thread`, still behind the lock).
 - ✅ **Dependencies**: all packages at their latest versions (aiohttp 3.14.5, discord.py 2.7.1,
   pillow 13.0.0, rapidfuzz 4.0.1); lockfile checked against PyPI (308 files, all match).
 - ✅ **Structure**: the extension list lives in `cogs/__init__.py` (`EXTENSIONS`); `bot.py` and the tests
