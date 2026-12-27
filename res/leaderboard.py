@@ -9,7 +9,6 @@ from rapidfuzz import process as fuzz
 from p2client import (
     current_day_number,
     fetch_stage_ids,
-    fetch_stages,
     fetch_total,
     get_leaderboard_ranks,
     get_session,
@@ -20,6 +19,7 @@ from p2client import (
 )
 from res.common import customemoji, sanitise_input
 from res.data import apex_ships, ships_name_by_num
+from res.firi import stages_or_reply
 from res.firi_display import _specialist_heading, _stage_title_parts
 
 # Build ship_id → list of apex rank labels in game order (apex_num ascending = apex index order).
@@ -207,9 +207,8 @@ async def embed_ladder(ctx, http, stage: str = "sss") -> None:
 
 async def embed_ladder_specialist(ctx, http) -> None:
     """Fetch top 10 leaderboard for today's specialist mission."""
-    stages = await fetch_stages(http)
+    stages = await stages_or_reply(ctx, http)
     if stages is None:
-        await ctx.send("Error fetching mission data.")
         return
 
     specialist = next(

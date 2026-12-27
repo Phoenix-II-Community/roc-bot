@@ -7,11 +7,29 @@ import discord
 
 from res.common import customemoji
 from res.data import ships_all
-from p2client import fetch_stages, get_leaderboard_mod_stats, get_session, resilient, stage_intel
+from p2client import ClientOutdated, fetch_stages, get_leaderboard_mod_stats, get_session, resilient, stage_intel
 
 from res.firi_display import _game_ship_name, _specialist_heading, _stage_title_parts
 from res.mission_image import render_stage
 from res.sqlite_util import log_mission
+
+
+OUTDATED_MSG = (
+    "The game is asking for a newer app version, so live mission data is unavailable "
+    "until the bot is updated."
+)
+
+
+async def stages_or_reply(ctx, http) -> list[dict] | None:
+    """Today's stages, or None after telling the user why they're unavailable."""
+    try:
+        stages = await fetch_stages(http)
+    except ClientOutdated:
+        await ctx.send(OUTDATED_MSG)
+        return None
+    if stages is None:
+        await ctx.send("Error fetching mission data.")
+    return stages
 
 
 async def embed_mods(ctx, http, stage_id: str) -> None:
@@ -175,9 +193,8 @@ def _specialist_field_value(ship_ids: list[int], ns) -> str:
 
 async def embed_daily_missions(ctx, http) -> None:
     """Send all three daily difficulties in a single embed."""
-    stages = await fetch_stages(http)
+    stages = await stages_or_reply(ctx, http)
     if stages is None:
-        await ctx.send("Error fetching mission data.")
         return
 
     dailies = sorted(
@@ -219,9 +236,8 @@ async def embed_daily_missions(ctx, http) -> None:
 
 async def embed_community_mission(ctx, http) -> None:
     """Send text-intel embed for the community stage."""
-    stages = await fetch_stages(http)
+    stages = await stages_or_reply(ctx, http)
     if stages is None:
-        await ctx.send("Error fetching mission data.")
         return
 
     community = [s for s in stages if "community" in s["name"].lower()]
@@ -236,9 +252,8 @@ async def embed_community_mission(ctx, http) -> None:
 
 async def embed_vip_mission(ctx, http) -> None:
     """Send text-intel embed for the VIP stage."""
-    stages = await fetch_stages(http)
+    stages = await stages_or_reply(ctx, http)
     if stages is None:
-        await ctx.send("Error fetching mission data.")
         return
 
     vip = [
