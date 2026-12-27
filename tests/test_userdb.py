@@ -16,23 +16,26 @@ async def test_link_assigns_slots_and_caps_at_two():
     assert "slot 2" in await userdb.link_account("u1", "Beta", "p2")
     msg = await userdb.link_account("u1", "Gamma", "p3")
     assert "already have 2" in msg
-    assert [a["pilot_name"] for a in userdb.get_accounts("u1")] == ["Alpha", "Beta"]
+    assert [a["pilot_name"] for a in await userdb.get_accounts("u1")] == [
+        "Alpha",
+        "Beta",
+    ]
 
 
 async def test_pilot_claimed_by_someone_else_is_rejected():
     await userdb.link_account("u1", "Alpha", "p1")
     msg = await userdb.link_account("u2", "Alpha", "p1")
     assert "already linked" in msg
-    assert userdb.get_accounts("u2") == []
+    assert await userdb.get_accounts("u2") == []
 
 
 async def test_unlink_frees_the_slot_and_removes_its_notifications():
     await userdb.link_account("u1", "Alpha", "p1")
     await userdb.set_notification("u1", 1, "ssss", True)
-    assert len(userdb.get_all_notification_subscriptions()) == 1
+    assert len(await userdb.get_all_notification_subscriptions()) == 1
 
     assert await userdb.unlink_account("u1", 1) == "Slot 1 unlinked."
-    assert userdb.get_all_notification_subscriptions() == []
+    assert await userdb.get_all_notification_subscriptions() == []
     assert await userdb.unlink_account("u1", 1) == "No account in slot 1."
     assert "slot 1" in await userdb.link_account("u1", "Alpha", "p1")
 
@@ -47,6 +50,6 @@ async def test_rank_and_name_updates():
     await userdb.set_notification("u1", 1, "sss", True)
     await userdb.update_last_rank("u1", 1, "sss", 7)
     await userdb.update_pilot_name("u1", 1, "AlphaRenamed")
-    (sub,) = userdb.get_all_notification_subscriptions()
+    (sub,) = await userdb.get_all_notification_subscriptions()
     assert sub["last_rank"] == 7
     assert sub["pilot_name"] == "AlphaRenamed"

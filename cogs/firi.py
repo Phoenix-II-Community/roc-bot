@@ -89,7 +89,7 @@ class FiriCog(commands.Cog, name="Firi"):
 
         from res.leaderboard import fetch_ladder
 
-        subscriptions = get_all_notification_subscriptions()
+        subscriptions = await get_all_notification_subscriptions()
         if not subscriptions:
             return
 
@@ -245,7 +245,7 @@ class FiriCog(commands.Cog, name="Firi"):
     @firi_group.command(name="whoami")
     async def firi_whoami(self, ctx):
         """Show your linked Firi Games accounts."""
-        accounts = get_accounts(str(ctx.author.id))
+        accounts = await get_accounts(str(ctx.author.id))
         if not accounts:
             await ctx.send(
                 "You have no linked accounts. Use `/firi link <pilot>` to add one."
