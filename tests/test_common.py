@@ -25,3 +25,13 @@ def test_embed_pagination_respects_discord_limit():
 def test_ship_search_exact_and_fuzzy():
     assert ship_search("Shinova") == "Shinova"
     assert ship_search("shinov") == "Shinova"
+
+
+def test_best_match():
+    import pytest
+
+    from res.fuzzy import best_match
+
+    assert best_match("shinva", ["Shinova", "Antioch"]) == "Shinova"
+    with pytest.raises(LookupError):
+        best_match("anything", [])

@@ -92,7 +92,7 @@ Notes on the open feature items:
 
 Legend: ✅ done · ⏳ in progress · ⬜ not started
 
-- ✅ **Tests** (36 tests, about 0.4 s)
+- ✅ **Tests** (85 tests, about 0.5 s)
   - ✅ pytest + pytest-asyncio as dev dependencies; settings in `pyproject.toml`.
   - ✅ `tests/test_extensions.py`: every cog loads into a bot that never connects (sign-in and
     background loops stubbed) and registers its commands; `/weapon` subcommands pinned.
@@ -103,7 +103,15 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
     notifications, rank and name updates.
   - ✅ `tests/test_display.py`: stage titles, ship names by game ID, invader embed. Found and fixed:
     ship ID 0 showed the last ship instead of `#0`.
-  - ⬜ More `res/` coverage: apex search/detail, `price`, `ShipLister` / `ShipData`.
+  - ✅ `tests/test_listing.py`: apex search/detail, prices, `ShipLister` / `ShipData`.
+  - ✅ `tests/test_sqlite_util.py`: every `rocbot.sqlite` query returns sane data (catches hand edits that
+    break a view); all 21 rotation days present; `log_mission` in a temp folder.
+  - ✅ `tests/test_leaderboard.py`: entry formatting, apex labels, paging, `/ladder` and pilot search with
+    a stand-in API (one failed difficulty doesn't break the search).
+  - ✅ `tests/test_mission_embeds.py`: daily/community/VIP embeds, specialist labels, fetch failure and
+    outdated client; stand-ins for the API, intel and mission logging.
+  - ✅ `tests/test_mission.py`: the old 21-day predictor and the wave image. Found and fixed: the
+    predictor asked for rotation day 21 (rows are 0–20) every 21st day; dormant while `/next` is off.
   - ⬜ Run before each merge to the default branch; consider a pre-push step.
 - ✅ **Formatting**
   - ✅ ruff config (py315, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).

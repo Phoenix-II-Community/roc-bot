@@ -62,4 +62,4 @@ class Mission:
         days = (datetime.now(UTC) - datetime(2019, 8, 18, tzinfo=UTC)).days
         if self.sub_com == "next":
             days += 1
-        return days % 21 or 21
+        return days % 21  # m_daily rows are days 0-20
