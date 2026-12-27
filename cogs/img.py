@@ -23,10 +23,6 @@ class ImageCog(commands.Cog, name="Image Commands"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Image cog ready")
-
     @commands.hybrid_command(name="img")
     @commands.guild_only()
     # ship_name is everything after the command

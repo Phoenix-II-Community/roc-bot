@@ -13,10 +13,6 @@ class InvaderCog(commands.Cog, group_name="Invader Commands"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Invader cog ready")
-
     @commands.hybrid_group(invoke_without_command=True, aliases=["invaders"])
     @commands.guild_only()
     async def invader(self, ctx):

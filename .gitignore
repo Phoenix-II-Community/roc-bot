@@ -2,6 +2,7 @@ settings.py
 firi_client.py
 rocbot-users.sqlite
 *.pyc
+__pycache__/
 
 # Private Firi API / ladder material: must never enter this public repo.
 # Original protocol code, kept until split step 7; never public.

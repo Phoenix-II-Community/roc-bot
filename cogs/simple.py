@@ -11,10 +11,6 @@ class SimpleCog(commands.Cog):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Simple cog ready")
-
     @commands.hybrid_command(name="repeat", description="Sends what you type")
     @commands.guild_only()
     async def do_repeat(self, ctx: commands.Context, your_input: str) -> None:

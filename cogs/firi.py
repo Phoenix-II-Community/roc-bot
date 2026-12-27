@@ -156,10 +156,6 @@ class FiriCog(commands.Cog, name="Firi"):
     async def before_rank_checker(self):
         await self.client.wait_until_ready()
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Firi cog ready")
-
     @commands.hybrid_group(name="firi", fallback="help")
     async def firi_group(self, ctx):
         await ctx.send(

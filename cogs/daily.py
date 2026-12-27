@@ -11,10 +11,6 @@ class DailyCog(commands.Cog, name="Daily Commands"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Daily cog ready")
-
     def _http(self):
         cog = self.client.get_cog("Firi")
         return cog.http if cog else None

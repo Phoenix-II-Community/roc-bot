@@ -16,10 +16,6 @@ class WeaponCog(commands.Cog, group_name="weapon"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Weapon cog ready")
-
     @commands.hybrid_group(name="weapon", alias="wpn")
     @commands.guild_only()
     async def weapon(self, ctx):

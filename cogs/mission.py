@@ -11,10 +11,6 @@ class MissionCog(commands.Cog, name="Mission"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Mission cog ready")
-
     @commands.hybrid_command(name="next", description="Next daily mission prediction")
     @commands.guild_only()
     async def next(self, ctx):

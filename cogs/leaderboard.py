@@ -21,10 +21,6 @@ class LeaderboardCog(commands.Cog, name="Leaderboard"):
         if self.http:
             await self.http.close()
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Leaderboard cog ready")
-
     @commands.hybrid_group(name="leaderboard", fallback="top")
     @app_commands.choices(
         stage=[

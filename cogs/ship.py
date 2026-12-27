@@ -13,10 +13,6 @@ class ShipCog(commands.Cog, group_name="ship"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Ship cog ready")
-
     @commands.hybrid_group(name="ship")
     @commands.guild_only()
     async def ship(self, ctx):

@@ -20,10 +20,6 @@ class AuraCog(commands.Cog, group_name="aura"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Aura cog ready")
-
     @commands.hybrid_group(name="aura")
     @commands.guild_only()
     async def aura(self, ctx):

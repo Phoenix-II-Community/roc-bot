@@ -19,10 +19,6 @@ class ApexCog(commands.Cog, name="Apexs"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Apex cog ready")
-
     @commands.hybrid_group(
         invoke_without_command=True, help=" Ships Apexs or Apex details"
     )

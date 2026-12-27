@@ -51,11 +51,21 @@ if p2client is not None:
 
 
 async def load():
+    failed = []
     for extension in initial_extensions:
         try:
             await client.load_extension(extension)
         except Exception:
             log.exception("Failed to load extension %s", extension)
+            failed.append(extension)
+    loaded = len(initial_extensions) - len(failed)
+    log.info(
+        "Loaded %d/%d extensions, %d commands%s",
+        loaded,
+        len(initial_extensions),
+        len(client.commands),
+        f" (failed: {', '.join(failed)})" if failed else "",
+    )
 
 
 class RocBot(commands.Bot):
@@ -78,7 +88,6 @@ client = RocBot()
 # Here we load our extensions(cogs) listed above in [initial_extensions].
 async def main():
     async with client:
-        # await client.load_extension('cogs.ship')
         await client.start(settings.discordkey)
 
 
@@ -86,12 +95,11 @@ async def main():
 async def on_ready():
     """http://discordpy.readthedocs.io/en/rewrite/api.html#discord.on_ready"""
 
-    log.info("Logged in as %s", client.user)
-
     # Changes our bots Playing Status. type=1(streaming) for a standard game you could remove type and url.
     game = discord.Game("Flying Centurion")
     await client.change_presence(status=discord.Status.online, activity=game)
-    log.info("Ready")
+    # on_ready also fires after a reconnect, so this line can appear more than once.
+    log.info("Ready as %s in %d servers", client.user, len(client.guilds))
 
 
 ################################################################
@@ -179,5 +187,7 @@ async def sync(
     await ctx.send(f"Synced {succeeded}/{len(guilds)} guilds.")
 
 
-asyncio.run(main())
-# client.run(settings.discordkey)
+try:
+    asyncio.run(main())
+except KeyboardInterrupt:
+    log.info("Stopped (Ctrl-C)")

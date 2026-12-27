@@ -11,10 +11,6 @@ class ModCog(commands.Cog, name="Mods"):
     def __init__(self, client):
         self.client = client
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        log.info("Mods cog ready")
-
     @commands.hybrid_group(invoke_without_command=True, help="Mod commands")
     @commands.guild_only()
     async def mod(self, ctx):
