@@ -112,7 +112,8 @@ Legend: ✅ done · ⏳ in progress · ⬜ not started
     outdated client; stand-ins for the API, intel and mission logging.
   - ✅ `tests/test_mission.py`: the old 21-day predictor and the wave image. Found and fixed: the
     predictor asked for rotation day 21 (rows are 0–20) every 21st day; dormant while `/next` is off.
-  - ⬜ Run before each merge to the default branch; consider a pre-push step.
+  - ✅ The local pre-push hook runs the suite after its leak scan and blocks the push if a test
+    fails (`SKIP_TESTS=1 git push` skips it once).
 - ✅ **Formatting**
   - ✅ ruff config (py315, 88 columns, rules E4/E7/E9/F/I/UP/B/ASYNC).
   - ✅ Autofixes, `ruff format`, hand fixes; `ruff check` is clean. Three `/weapon` commands shared the
