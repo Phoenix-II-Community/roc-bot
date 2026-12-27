@@ -1,2 +1,28 @@
 settings.py
+firi_client.py
+rocbot-users.sqlite
 *.pyc
+
+# Private Firi API / ladder material: must never enter this public repo.
+# Original protocol code, kept until split step 7; never public.
+res/mod_ids.py
+res/firi_util.py
+p2cron/
+CLAUDE.md
+SPEC.md
+*.pcap
+*.pcapng
+
+# Local artifacts
+discord.log
+.idea/
+.zed/
+.claude/settings.local.json
+*.sqlite.*
+leaderboard.sqlite
+ladder.sqlite
+.claude/commands/leaderboard-analysis.md
+.claude/commands/ssss-analysis.md
+
+mission_log.sqlite
+.claude/notes/mod-rarity-todo.md

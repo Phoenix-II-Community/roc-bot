@@ -13,6 +13,13 @@ from discord.utils import get
 
 import settings
 
+try:
+    import p2client
+
+    p2client.configure(settings)
+except ImportError:
+    p2client = None
+
 ############################################################################
 # OTEL tracing
 ############################################################################
@@ -30,15 +37,6 @@ handler.setFormatter(
 logger.addHandler(handler)
 
 intents = discord.Intents.all()
-client = discord.Client(intents=intents)
-
-
-def get_prefix(client, message):
-    """A callable Prefix for our bot. This could be edited to allow per server prefixes."""
-    prefixes = ["!"]
-    # If we are in a guild, we allow for the user to mention us or use any of the prefixes in our list.
-    return commands.when_mentioned_or(*prefixes)(client, message)
-
 
 initial_extensions = [
     "cogs.simple",
@@ -51,29 +49,17 @@ initial_extensions = [
     "cogs.zen",
     "cogs.price",
     "cogs.weapon",
+    "cogs.firi",
+    "cogs.leaderboard",
+    "cogs.mods",
+    "cogs.mission",
 ]
 
-
-# Here we load our extensions (cogs) listed above in [initial_extensions].
-async def load():
-    for extension in initial_extensions:
-        try:
-            await client.load_extension(extension)
-        except Exception as e:
-            print(f"Failed to load extension {extension}.", file=sys.stderr)
-            traceback.print_exc()
+# Private owner-only debug commands: present only where p2client is installed.
+if p2client is not None:
+    initial_extensions.append("p2client.discord_debug")
 
 
-client = commands.Bot(
-    command_prefix=get_prefix,
-    description="Phoenix 2 iOS information bot",
-    # my current ID, change to yours when running
-    owner_id=330274890802266112,
-    intents=intents,
-)
-
-
-# Here we load our extensions (cogs) listed above in [initial_extensions].
 async def load():
     for extension in initial_extensions:
         try:
@@ -90,7 +76,7 @@ class RocBot(commands.Bot):
             intents=discord.Intents.all(),
             # NinjaPanda ID, change to yours while running.
             description="Pheonix 2 iOS information bot",
-            owner_ids=[330274890802266112],
+            owner_ids=[getattr(settings, "BOT_OWNER_ID", 330274890802266112)],
         )
 
     async def setup_hook(self) -> None:
@@ -173,40 +159,44 @@ async def test(ctx):
 @client.command(name="sync")
 @commands.guild_only()
 @commands.is_owner()
-#!sync -> Syncs to global
-#!sync ~ -> Syncs to guild only
-#!sync * -> Copies all to guild and syncs to global
-#!sync ^ -> Removes all from guild and re-syncs to guild.
 async def sync(
     ctx: commands.Context,
     guilds: commands.Greedy[discord.Object],
     spec: Optional[Literal["~", "*", "^"]] = None,
 ) -> None:
+    """Sync slash commands.
+
+    !sync        — global
+    !sync ~      — this guild only
+    !sync *      — copy global to guild, then sync guild
+    !sync ^      — clear guild commands, then sync guild
+    !sync <id>   — sync specific guild(s) by ID
+    """
     if not guilds:
-        if spec == "~":
-            synced = await ctx.bot.tree.sync(guild=ctx.guild)
-        elif spec == "*":
-            ctx.bot.tree.copy_global_to(guild=ctx.guild)
-            synced = await ctx.bot.tree.sync(guild=ctx.guild)
-        elif spec == "^":
-            ctx.bot.tree.clear_commands(guild=ctx.guild)
-            await ctx.bot.tree.sync(guild=ctx.guild)
-            synced = []
-        else:
-            synced = await ctx.bot.tree.sync()
-        await ctx.send(
-            f"Synced {len(synced)} commands {'globally' if spec is None else 'to the current guild.'}"
-        )
+        match spec:
+            case "~":
+                synced = await ctx.bot.tree.sync(guild=ctx.guild)
+            case "*":
+                ctx.bot.tree.copy_global_to(guild=ctx.guild)
+                synced = await ctx.bot.tree.sync(guild=ctx.guild)
+            case "^":
+                ctx.bot.tree.clear_commands(guild=ctx.guild)
+                await ctx.bot.tree.sync(guild=ctx.guild)
+                synced = []
+            case _:
+                synced = await ctx.bot.tree.sync()
+        scope = "globally" if spec is None else "to this guild"
+        await ctx.send(f"Synced {len(synced)} commands {scope}.")
         return
-    ret = 0
+
+    succeeded = 0
     for guild in guilds:
         try:
             await ctx.bot.tree.sync(guild=guild)
+            succeeded += 1
         except discord.HTTPException:
             pass
-        else:
-            ret += 1
-    await ctx.send(f"Synced the tree to {ret}/{len(guilds)}.")
+    await ctx.send(f"Synced {succeeded}/{len(guilds)} guilds.")
 
 
 asyncio.run(main())
